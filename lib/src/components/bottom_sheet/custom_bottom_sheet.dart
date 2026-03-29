@@ -1,6 +1,8 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
-/// A reusable modal bottom sheet widget with animation and drag support.
+/// A reusable modal bottom sheet widget with glass-morphism design,
+/// animation and drag support.
 ///
 /// This widget provides a clean, customizable bottom sheet implementation
 /// with support for custom headers, drag indicators, and flexible content.
@@ -57,11 +59,11 @@ class MaxUIBottomSheet {
             ),
             child: _MaxUIBottomSheetContent(
               title: title,
-              child: child,
               backgroundColor: bgColor,
               showDragIndicator: showDragIndicator,
               borderRadius: borderRadius,
               onClosed: onClosed,
+              child: child,
             ),
           ),
         );
@@ -96,73 +98,100 @@ class _MaxUIBottomSheetContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final primaryColor = theme.primaryColor;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(borderRadius),
-        ),
+    return ClipRRect(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(borderRadius),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Drag indicator
-          if (showDragIndicator) ...[
-            const SizedBox(height: 8),
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(borderRadius),
             ),
-          ],
-
-          // Title bar
-          if (title != null) ...[
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    title!,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      Icons.close,
-                      color: theme.textTheme.bodyMedium?.color,
-                    ),
-                  ),
-                ],
-              ),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                primaryColor.withValues(alpha: 0.25),
+                primaryColor.withValues(alpha: 0.08),
+              ],
             ),
-            const SizedBox(height: 16),
-            Divider(
-              color: Colors.grey.shade200,
-              height: 1,
-            ),
-          ],
-
-          // Content
-          Flexible(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: child,
+            border: Border(
+              top: BorderSide(
+                color: Colors.white.withValues(alpha: 0.3),
               ),
             ),
           ),
-        ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Drag indicator
+              if (showDragIndicator) ...[
+                const SizedBox(height: 8),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              ],
+
+              // Title bar
+              if (title != null) ...[
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        title!,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Icon(
+                          Icons.close,
+                          color: Colors.white.withValues(alpha: 0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Divider(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  height: 1,
+                ),
+              ],
+
+              // Content
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: DefaultTextStyle(
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.95),
+                      ),
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -181,9 +210,6 @@ class MaxUIBottomSheetBuilder {
     bool isDismissible = true,
     AnimationController? animationController,
   }) {
-    final theme = Theme.of(context);
-    final bgColor = backgroundColor ?? theme.scaffoldBackgroundColor;
-
     return showModalBottomSheet<T>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -197,18 +223,46 @@ class MaxUIBottomSheetBuilder {
         ),
       ),
       builder: (BuildContext context) {
-        return Container(
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(borderRadius),
-            ),
+        final theme = Theme.of(context);
+        final primaryColor = theme.primaryColor;
+
+        return ClipRRect(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(borderRadius),
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * maxHeight,
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(borderRadius),
+                ),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    primaryColor.withValues(alpha: 0.25),
+                    primaryColor.withValues(alpha: 0.08),
+                  ],
+                ),
+                border: Border(
+                  top: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.3),
+                  ),
+                ),
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * maxHeight,
+                ),
+                child: DefaultTextStyle(
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.95),
+                  ),
+                  child: builder(context),
+                ),
+              ),
             ),
-            child: builder(context),
           ),
         );
       },
