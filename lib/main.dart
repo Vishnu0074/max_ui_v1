@@ -42,7 +42,12 @@ class DemoHomeScreen extends StatefulWidget {
 
 class _DemoHomeScreenState extends State<DemoHomeScreen> {
   String? _selectedOption;
-  final List<String> _options = ['Option 1', 'Option 2', 'Option 3', 'Option 4'];
+  final List<String> _options = [
+    'Option 1',
+    'Option 2',
+    'Option 3',
+    'Option 4',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +82,7 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
               title: 'Custom AppBar',
               leading: const Icon(Icons.menu),
               actions: [
-                IconButton(icon: const Icon(Icons.search), onPressed: () {})
+                IconButton(icon: const Icon(Icons.search), onPressed: () {}),
               ],
               height: 48,
               backgroundColor: Colors.deepOrange,
@@ -93,46 +98,30 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              _buildDemoButton(
-                context,
-                'Success',
-                () {
-                  MaxUISnackbar.success(
-                    context: context,
-                    message: 'Action completed successfully!',
-                  );
-                },
-              ),
-              _buildDemoButton(
-                context,
-                'Error',
-                () {
-                  MaxUISnackbar.error(
-                    context: context,
-                    message: 'Something went wrong!',
-                  );
-                },
-              ),
-              _buildDemoButton(
-                context,
-                'Warning',
-                () {
-                  MaxUISnackbar.warning(
-                    context: context,
-                    message: 'Please be careful!',
-                  );
-                },
-              ),
-              _buildDemoButton(
-                context,
-                'Info',
-                () {
-                  MaxUISnackbar.info(
-                    context: context,
-                    message: 'Here is some information.',
-                  );
-                },
-              ),
+              _buildDemoButton(context, 'Success', () {
+                MaxUISnackbar.success(
+                  context: context,
+                  message: 'Action completed successfully!',
+                );
+              }),
+              _buildDemoButton(context, 'Error', () {
+                MaxUISnackbar.error(
+                  context: context,
+                  message: 'Something went wrong!',
+                );
+              }),
+              _buildDemoButton(context, 'Warning', () {
+                MaxUISnackbar.warning(
+                  context: context,
+                  message: 'Please be careful!',
+                );
+              }),
+              _buildDemoButton(context, 'Info', () {
+                MaxUISnackbar.info(
+                  context: context,
+                  message: 'Here is some information.',
+                );
+              }),
             ],
           ),
           const SizedBox(height: 24),
@@ -148,10 +137,7 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
               setState(() {
                 _selectedOption = value;
               });
-              MaxUISnackbar.info(
-                context: context,
-                message: 'Selected: $value',
-              );
+              MaxUISnackbar.info(context: context, message: 'Selected: $value');
             },
             showBorder: true,
             borderRadius: 12,
@@ -173,10 +159,7 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
                 children: [
                   Text(
                     'Standard Container',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   SizedBox(height: 8),
                   Text(
@@ -194,10 +177,7 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
               children: [
                 const Text(
                   'Card Component',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -246,10 +226,7 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
                   SizedBox(height: 8),
                   Text(
                     'Beautiful gradient background',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
                   ),
                 ],
               ),
@@ -282,9 +259,9 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
   Widget _buildSectionTitle(BuildContext context, String title) {
     return Text(
       title,
-      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
+      style: Theme.of(
+        context,
+      ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
     );
   }
 
@@ -299,13 +276,12 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor:
-            isPrimary ? Theme.of(context).primaryColor : Colors.grey.shade300,
+        backgroundColor: isPrimary
+            ? Theme.of(context).primaryColor
+            : Colors.grey.shade300,
         foregroundColor: isPrimary ? Colors.white : Colors.black,
         elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: Text(label),
     );
@@ -324,10 +300,7 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
             title: const Text('Settings'),
             onTap: () {
               Navigator.pop(context);
-              MaxUISnackbar.info(
-                context: context,
-                message: 'Settings tapped',
-              );
+              MaxUISnackbar.info(context: context, message: 'Settings tapped');
             },
           ),
           ListTile(
@@ -335,10 +308,7 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
             title: const Text('Help'),
             onTap: () {
               Navigator.pop(context);
-              MaxUISnackbar.info(
-                context: context,
-                message: 'Help tapped',
-              );
+              MaxUISnackbar.info(context: context, message: 'Help tapped');
             },
           ),
           ListTile(
@@ -346,10 +316,7 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
             title: const Text('Logout'),
             onTap: () {
               Navigator.pop(context);
-              MaxUISnackbar.warning(
-                context: context,
-                message: 'Logout tapped',
-              );
+              MaxUISnackbar.warning(context: context, message: 'Logout tapped');
             },
           ),
         ],
@@ -362,12 +329,10 @@ class _DemoHomeScreenState extends State<DemoHomeScreen> {
     MaxUIImagePickerSheet.show(
       context: context,
       onSourceSelected: (source) {
-        final message =
-            source == ImagePickerSource.camera ? 'Camera' : 'Gallery';
-        MaxUISnackbar.info(
-          context: context,
-          message: 'Selected: $message',
-        );
+        final message = source == ImagePickerSource.camera
+            ? 'Camera'
+            : 'Gallery';
+        MaxUISnackbar.info(context: context, message: 'Selected: $message');
       },
     );
   }

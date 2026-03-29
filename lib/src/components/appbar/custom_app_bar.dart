@@ -82,7 +82,7 @@ class MaxUIAppBar extends StatelessWidget implements PreferredSizeWidget {
                   color: Colors.black.withOpacity(0.1),
                   blurRadius: elevation,
                   offset: Offset(0, elevation / 2),
-                )
+                ),
               ]
             : null,
       ),
@@ -90,15 +90,10 @@ class MaxUIAppBar extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Row(
           children: [
-            if (leading != null) ...[
-              leading!,
-              const SizedBox(width: 8.0),
-            ],
+            if (leading != null) ...[leading!, const SizedBox(width: 8.0)],
             Expanded(
               child: centerTitle
-                  ? Center(
-                      child: _buildTitleWidget(titleClr, titleStyle),
-                    )
+                  ? Center(child: _buildTitleWidget(titleClr, titleStyle))
                   : _buildTitleWidget(titleClr, titleStyle),
             ),
             if (actions.isNotEmpty)
@@ -121,7 +116,8 @@ class MaxUIAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget _buildTitleWidget(Color titleColor, TextStyle? customStyle) {
     final widget = Text(
       title,
-      style: customStyle ??
+      style:
+          customStyle ??
           TextStyle(
             color: titleColor,
             fontSize: 18.0,
@@ -131,10 +127,7 @@ class MaxUIAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
 
     if (onTitleTap != null) {
-      return GestureDetector(
-        onTap: onTitleTap,
-        child: widget,
-      );
+      return GestureDetector(onTap: onTitleTap, child: widget);
     }
 
     return widget;
