@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 /// Enum defining snackbar types with different visual styles
@@ -15,72 +16,91 @@ enum SnackbarType {
   info,
 }
 
-/// A custom styled snackbar widget with animation support
-/// and multiple variant styles.
+/// A custom styled snackbar widget with glass-morphism design
+/// using backdrop blur and gradient effects.
 ///
-/// This provides a more customizable alternative to the standard SnackBar
-/// with predefined types (success, error, warning, info) and smooth animations.
+/// This provides a modern, visually appealing snackbar with multiple
+/// variant styles (success, error, warning, info) and responsive design.
 ///
 /// Example:
 /// ```dart
-/// MaxUISnackbar.show(
+/// MaxUISnackbar.success(
 ///   context: context,
 ///   message: 'Operation successful!',
-///   type: SnackbarType.success,
 /// )
 /// ```
 class MaxUISnackbar {
+  MaxUISnackbar._();
+
   /// Show a snackbar with the given configuration
   static void show({
     required BuildContext context,
     required String message,
     SnackbarType type = SnackbarType.info,
     Duration duration = const Duration(seconds: 4),
-    SnackBarAction? action,
-    double borderRadius = 12.0,
   }) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final (baseTint, icon) = _getStyleByType(type);
 
-    // Determine colors based on type
-    final (backgroundColor, iconColor, textColor) =
-        _getColorsByType(type, colorScheme);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final bool isTablet = screenWidth >= 600;
+    final double maxWidth = isTablet ? 520 : screenWidth;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Row(
-          children: [
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: Icon(
-                _getIconByType(type),
-                color: iconColor,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        duration: duration,
+        content: Align(
+          alignment: Alignment.center,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxWidth),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        baseTint.withValues(alpha: 0.35),
+                        baseTint.withValues(alpha: 0.18),
+                      ],
+                    ),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.35),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(icon, color: Colors.white, size: 20),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          message,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
-        backgroundColor: backgroundColor,
-        duration: duration,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-        ),
-        action: action,
       ),
     );
   }
@@ -141,43 +161,25 @@ class MaxUISnackbar {
     );
   }
 
-  /// Get icon based on snackbar type
-  static IconData _getIconByType(SnackbarType type) {
-    return switch (type) {
-      SnackbarType.success => Icons.check_circle,
-      SnackbarType.error => Icons.error,
-      SnackbarType.warning => Icons.warning,
-      SnackbarType.info => Icons.info,
-    };
-  }
-
-  /// Get colors based on snackbar type
-  /// Returns (backgroundColor, iconColor, textColor)
-  static (Color, Color, Color) _getColorsByType(
-    SnackbarType type,
-    ColorScheme colorScheme,
-  ) {
+  /// Get style (tint color and icon) based on snackbar type
+  static (Color, IconData) _getStyleByType(SnackbarType type) {
     return switch (type) {
       SnackbarType.success => (
-          const Color(0xFFF0F9FF).withOpacity(0.95),
-          const Color(0xFF10B981),
-          const Color(0xFF047857),
-        ),
+        const Color(0xFF10B981), // Green
+        Icons.check_circle_outline,
+      ),
       SnackbarType.error => (
-          const Color(0xFFFEF2F2).withOpacity(0.95),
-          const Color(0xFFEF4444),
-          const Color(0xFFDC2626),
-        ),
+        const Color(0xFFEF4444), // Red
+        Icons.error_outline,
+      ),
       SnackbarType.warning => (
-          const Color(0xFFFEF3C7).withOpacity(0.95),
-          const Color(0xFFF59E0B),
-          const Color(0xFFD97706),
-        ),
+        const Color(0xFFF59E0B), // Amber/Orange
+        Icons.warning_outlined,
+      ),
       SnackbarType.info => (
-          const Color(0xFFF0F9FF).withOpacity(0.95),
-          const Color(0xFF3B82F6),
-          const Color(0xFF1D4ED8),
-        ),
+        const Color(0xFF3B82F6), // Blue
+        Icons.info_outlined,
+      ),
     };
   }
 }
