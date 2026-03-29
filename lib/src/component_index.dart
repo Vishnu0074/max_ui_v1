@@ -6,6 +6,7 @@
 // ============================================================================
 // COMPONENT EXPORTS
 // ============================================================================
+library max_ui_v1_component_index;
 
 export 'components/appbar/appbar.dart';
 export 'components/snackbar/snackbar.dart';
@@ -416,4 +417,3 @@ export 'components/image_picker_sheet/image_picker.dart';
 /// )
 /// ```
 
-library max_ui_v1_component_index;

@@ -94,7 +94,7 @@ class MaxUIContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    Theme.of(context);
     final bgColor = backgroundColor ?? Colors.white;
     final shadowCol = shadowColor ?? Colors.black.withOpacity(0.1);
 
