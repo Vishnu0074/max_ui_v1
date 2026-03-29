@@ -15,16 +15,18 @@ class MyApp extends StatelessWidget {
       title: 'Max UI V1 Demo',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
+          seedColor: Colors.teal,
           brightness: Brightness.light,
         ),
+        scaffoldBackgroundColor: Colors.white,
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
+          seedColor: Colors.teal,
           brightness: Brightness.dark,
         ),
+        scaffoldBackgroundColor: Colors.white,
         useMaterial3: true,
       ),
       home: const ComponentTestHome(),
@@ -66,7 +68,7 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
           ),
         ],
         titleColor: Colors.white,
-        backgroundColor: Theme.of(context).primaryColor,
+        backgroundColor: Colors.teal,
         showShadow: true,
       ),
       body: ListView(
@@ -95,25 +97,25 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
               _buildButton('Success', () {
                 MaxUISnackbar.success(
                   context: context,
-                  message: '✅ Success! Operation completed.',
+                  message: 'Success! Operation completed.',
                 );
               }),
               _buildButton('Error', () {
                 MaxUISnackbar.error(
                   context: context,
-                  message: '❌ Error! Something went wrong.',
+                  message: 'Error! Something went wrong.',
                 );
               }),
               _buildButton('Warning', () {
                 MaxUISnackbar.warning(
                   context: context,
-                  message: '⚠️ Warning! Please be careful.',
+                  message: 'Warning! Please be careful.',
                 );
               }),
               _buildButton('Info', () {
                 MaxUISnackbar.info(
                   context: context,
-                  message: 'ℹ️ Info! Here is some information.',
+                  message: 'Info! Here is some information.',
                 );
               }),
             ],
@@ -278,7 +280,7 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
               ),
               SizedBox(height: 12),
               Text(
-                '✅ Custom title\n✅ Action buttons\n✅ Theme colors\n✅ Shadow support',
+                'Custom title\nAction buttons\nTheme colors\nShadow support',
               ),
             ],
           ),
@@ -366,7 +368,7 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
               Navigator.pop(context);
               MaxUISnackbar.info(
                 context: context,
-                message: '⚙️ Settings selected',
+                message: 'Settings selected',
               );
             },
           ),
@@ -375,7 +377,7 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
             title: const Text('Help'),
             onTap: () {
               Navigator.pop(context);
-              MaxUISnackbar.info(context: context, message: '❓ Help selected');
+              MaxUISnackbar.info(context: context, message: 'Help selected');
             },
           ),
           ListTile(
@@ -383,10 +385,7 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
             title: const Text('About'),
             onTap: () {
               Navigator.pop(context);
-              MaxUISnackbar.info(
-                context: context,
-                message: 'ℹ️ About selected',
-              );
+              MaxUISnackbar.info(context: context, message: 'About selected');
             },
           ),
         ],
@@ -400,8 +399,8 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
       context: context,
       onSourceSelected: (source) {
         final message = source == ImagePickerSource.camera
-            ? '📷 Camera selected'
-            : '🖼️ Gallery selected';
+            ? 'Camera selected'
+            : 'Gallery selected';
         MaxUISnackbar.info(context: context, message: message);
       },
     );
