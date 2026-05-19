@@ -1,239 +1,226 @@
 # Max UI V1
 
-A production-ready Flutter UI component library following **clean architecture** principles and **pub.dev** standards.
+A production-ready Flutter UI component library with theme-aware widgets and extensive customization options.
 
 ## Features
 
-- 📱 **Custom AppBar** - Flexible, theme-aware app bar with dynamic sizing
-- 🔔 **Custom Snackbar System** - Multiple variants (success, error, warning, info)
-- 📋 **Generic Dropdown Widget** - Reusable dropdown with custom builders
-- 📦 **Reusable Containers** - Container variants with shadows, gradients, and borders
-- 📄 **Modal Bottom Sheets** - Easy-to-use bottom sheet implementation
-- 📸 **Image Picker UI** - UI-only component, ready for native plugin conversion
-- ✅ **Full Null Safety** - Dart 3.0+ compatible
-- 🎨 **Theme Aware** - Seamlessly integrates with Material Design 3
-- 🧪 **Well Tested** - Includes widget tests for all components
+- **MaxUIAppBar** — Custom app bar with gradients, shadows, and flexible layout
+- **MaxUISnackbar** — Success, error, warning, and info snackbars
+- **MaxUIDropdown** — Generic dropdown with custom item builders
+- **MaxUIDropdownField** — Labeled pill-style dropdown with loading state
+- **MaxUITextField** — Labeled text field with pill-shaped borders
+- **MaxUIBottomNavBar** — Animated bottom navigation with SVG or icon support
+- **MaxUIContainer** — Container, card, and gradient variants
+- **MaxUIBottomSheet** — Modal bottom sheet with drag handle
+- **MaxUIImagePickerSheet** — Camera / gallery picker UI (UI only)
+- **MaxUIColors** — Global color palette for all form and nav components
 
 ## Installation
-
-Add this to your package's `pubspec.yaml`:
 
 ```yaml
 dependencies:
   max_ui_v1:
-    path: ../max_ui_v1  # or from pub.dev when published
+    path: ../max_ui_v1   # or from pub.dev when published
+  flutter_svg: ^2.0.17 # required for SVG icons in bottom nav
 ```
 
-Then run: `flutter pub get`
-
-## Project Structure
-
-```
-lib/
-├── max_ui_v1.dart                    # Main library export
-└── src/
-    └── components/
-        ├── appbar/                   # Custom AppBar
-        ├── snackbar/                 # Snackbar system
-        ├── dropdown/                 # Dropdown widget
-        ├── container/                # Container variants
-        ├── bottom_sheet/             # Bottom sheet
-        └── image_picker_sheet/       # Image picker UI
-test/
-├── components/
-    ├── app_bar_test.dart
-    ├── container_test.dart
-    └── dropdown_test.dart
-example/
-└── lib/main.dart                     # Complete demo app
+```bash
+flutter pub get
 ```
 
-## Usage Examples
-
-### 1. Custom AppBar
+## Quick start
 
 ```dart
 import 'package:max_ui_v1/max_ui_v1.dart';
 
+void main() {
+  MaxUIColors.configure(primary: const Color(0xFF009688));
+  runApp(const MyApp());
+}
+```
+
+---
+
+## Components
+
+### 1. MaxUIAppBar
+
+```dart
 Scaffold(
   appBar: MaxUIAppBar(
     title: 'My App',
-    actions: [
-      IconButton(icon: Icon(Icons.search), onPressed: () {}),
-    ],
-    backgroundColor: Colors.blue,
+    actions: [IconButton(icon: Icon(Icons.search), onPressed: () {})],
+    backgroundColor: Colors.teal,
     titleColor: Colors.white,
     showShadow: true,
+    centerTitle: false,
   ),
   body: const SizedBox(),
 );
 ```
 
-**Parameters:**
-- `title` - App bar title (required)
-- `leading` - Widget on the left side
-- `actions` - List of widgets on the right side
-- `height` - Custom height (default: 56)
-- `backgroundColor` - Background color
-- `titleColor` - Title text color
-- `showShadow` - Show shadow below app bar
-- `elevation` - Shadow depth (default: 2)
-- `centerTitle` - Center the title
-- `onTitleTap` - Callback when title is tapped
+Use `titleWidget` for a custom title, or `decoration` to override the entire bar background.
 
 ---
 
-### 2. Snackbar System
+### 2. MaxUISnackbar
 
 ```dart
-// Success snackbar
-MaxUISnackbar.success(
-  context: context,
-  message: 'Action completed!',
-);
+MaxUISnackbar.success(context: context, message: 'Saved!');
+MaxUISnackbar.error(context: context, message: 'Failed!');
+MaxUISnackbar.warning(context: context, message: 'Be careful!');
+MaxUISnackbar.info(context: context, message: 'Note');
 
-// Error snackbar
-MaxUISnackbar.error(
-  context: context,
-  message: 'Something went wrong!',
-);
-
-// Warning snackbar
-MaxUISnackbar.warning(
-  context: context,
-  message: 'Please be careful!',
-);
-
-// Info snackbar
-MaxUISnackbar.info(
-  context: context,
-  message: 'Here is some info.',
-);
-
-// Custom snackbar
+// Full control
 MaxUISnackbar.show(
   context: context,
-  message: 'Custom message',
-  type: SnackbarType.success,
-  duration: Duration(seconds: 5),
+  message: 'Custom',
+  type: SnackbarType.info,
+  backgroundColor: Colors.black87,
+  duration: const Duration(seconds: 5),
+  action: SnackBarAction(label: 'Undo', onPressed: () {}),
 );
 ```
 
-**Types:**
-- `SnackbarType.success` - Green accent
-- `SnackbarType.error` - Red accent
-- `SnackbarType.warning` - Orange accent
-- `SnackbarType.info` - Blue accent
+---
+
+### 3. MaxUITextField
+
+```dart
+MaxUITextField(
+  label: 'Email',
+  hint: 'Enter your email',
+  keyboardType: TextInputType.emailAddress,
+  prefixIcon: const Icon(Icons.email_outlined),
+  validator: (v) => v?.isEmpty == true ? 'Required' : null,
+  onChanged: (v) => print(v),
+);
+
+// Full override
+MaxUITextField(
+  label: 'Notes',
+  hint: 'Type here',
+  decoration: InputDecoration(
+    hintText: 'Type here',
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+  ),
+);
+```
 
 ---
 
-### 3. Dropdown Widget
+### 4. MaxUIDropdown
+
+Generic dropdown for any type `T`.
 
 ```dart
 MaxUIDropdown<String>(
-  items: ['Option 1', 'Option 2', 'Option 3'],
-  value: _selectedOption,
-  hint: 'Select an option',
-  onChanged: (value) {
-    setState(() {
-      _selectedOption = value;
-    });
-  },
-  borderRadius: 12,
-  showBorder: true,
-)
-```
+  items: const ['A', 'B', 'C'],
+  value: selected,
+  hint: 'Pick one',
+  onChanged: (v) => setState(() => selected = v),
+);
 
-**With custom item builder:**
-
-```dart
+// Custom rows
 MaxUIDropdown<User>(
   items: users,
   value: selectedUser,
-  hint: 'Select a user',
+  hint: 'Select user',
   itemBuilder: (context, user) => MaxUIDropdownItem(
     label: user.name,
     leadingIcon: Icons.person,
   ),
-  onChanged: (user) {
-    setState(() {
-      selectedUser = user;
-    });
-  },
-)
+  onChanged: (user) => setState(() => selectedUser = user),
+);
 ```
-
-**Parameters:**
-- `items` - List of dropdown items (required)
-- `onChanged` - Callback when selection changes (required)
-- `value` - Currently selected value
-- `hint` - Hint text
-- `itemBuilder` - Custom item widget builder
-- `borderRadius` - Border radius (default: 12)
-- `showBorder` - Show border
-- `enabled` - Enable/disable dropdown
 
 ---
 
-### 4. Container Variants
+### 5. MaxUIDropdownField
 
-**Basic Container:**
+Labeled dropdown with pill styling and a built-in loading state.
 
 ```dart
+MaxUIDropdownField(
+  label: 'Country',
+  hint: 'Select country',
+  value: country,
+  items: countries,
+  isLoading: countries.isEmpty,
+  onChanged: (v) => setState(() => country = v),
+);
+
+// Custom menu rows
+MaxUIDropdownField(
+  label: 'City',
+  hint: 'Select city',
+  value: city,
+  items: cities,
+  itemBuilder: (context, item) => ListTile(title: Text(item)),
+  onChanged: (v) => setState(() => city = v),
+);
+```
+
+---
+
+### 6. MaxUIBottomNavBar
+
+```dart
+int _index = 0;
+
+Scaffold(
+  body: Center(child: Text('Tab $_index')),
+  bottomNavigationBar: MaxUIBottomNavBar(
+    currentIndex: _index,
+    onTap: (i) => setState(() => _index = i),
+    destinations: const [
+      MaxUIBottomNavDestination(icon: Icons.home_outlined, label: 'Home'),
+      MaxUIBottomNavDestination(icon: Icons.person_outline, label: 'Profile'),
+    ],
+  ),
+);
+
+// With SVG assets (declare in your app's pubspec.yaml)
+MaxUIBottomNavDestination(
+  iconPath: 'assets/icons/home.svg',
+  label: 'Home',
+)
+```
+
+Use `itemBuilder` for fully custom tab widgets, or pass colors via `selectedColor` / `unselectedColor`.
+
+---
+
+### 7. MaxUIContainer
+
+```dart
+// Basic
 MaxUIContainer(
-  padding: EdgeInsets.all(16),
+  padding: const EdgeInsets.all(16),
   borderRadius: 12,
   backgroundColor: Colors.white,
   showShadow: true,
-  child: Text('Hello'),
-)
-```
+  child: const Text('Hello'),
+);
 
-**Card (Elevated):**
-
-```dart
+// Card (tappable with ripple)
 MaxUICard(
-  padding: EdgeInsets.all(16),
-  elevation: 2,
-  onTap: () => print('Card tapped'),
-  child: Column(
-    children: [
-      Text('Card Title'),
-      SizedBox(height: 8),
-      Text('Card content'),
-    ],
-  ),
-)
-```
+  onTap: () => print('tapped'),
+  child: const Text('Card content'),
+);
 
-**Gradient Container:**
-
-```dart
+// Gradient
 MaxUIGradientContainer(
-  gradient: LinearGradient(
-    colors: [Colors.blue, Colors.purple],
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-  ),
-  child: Text('Gradient Background'),
-)
+  gradient: const LinearGradient(colors: [Colors.blue, Colors.purple]),
+  child: const Text('Gradient', style: TextStyle(color: Colors.white)),
+);
 ```
 
-**Parameters:**
-- `child` - Widget inside container (required)
-- `backgroundColor` - Background color
-- `backgroundGradient` - Gradient background
-- `padding` - Inner padding (default: 16)
-- `margin` - Outer margin
-- `borderRadius` - Border radius (default: 12)
-- `showShadow` - Show shadow
-- `elevation` - Shadow depth (default: 2)
-- `borderColor` - Border color
-- `onTap` - Tap callback
+Pass `decoration` on `MaxUIContainer` to override the entire box decoration.
 
 ---
 
-### 5. Bottom Sheet
+### 8. MaxUIBottomSheet
 
 ```dart
 MaxUIBottomSheet.show(
@@ -242,245 +229,303 @@ MaxUIBottomSheet.show(
   child: Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      ListTile(
-        title: Text('Option 1'),
-        onTap: () => Navigator.pop(context),
-      ),
-      ListTile(
-        title: Text('Option 2'),
-        onTap: () => Navigator.pop(context),
-      ),
+      ListTile(title: const Text('Edit'), onTap: () => Navigator.pop(context)),
+      ListTile(title: const Text('Delete'), onTap: () => Navigator.pop(context)),
     ],
   ),
 );
-```
 
-**Custom builder:**
-
-```dart
+// Fully custom content
 MaxUIBottomSheetBuilder.showCustom(
   context: context,
-  maxHeight: 0.8,
-  builder: (context) => MyCustomBottomSheetContent(),
+  builder: (context) => MyCustomSheet(),
 );
 ```
 
-**Parameters:**
-- `context` - Build context (required)
-- `child` - Content widget (required)
-- `title` - Optional header title
-- `maxHeight` - Maximum height (default: 0.9)
-- `showDragIndicator` - Show drag handle
-- `enableDrag` - Enable dragging
-
 ---
 
-### 6. Image Picker Sheet
+### 9. MaxUIImagePickerSheet
+
+UI only — wire up your own `image_picker` or native logic in the callback.
 
 ```dart
 MaxUIImagePickerSheet.show(
   context: context,
   onSourceSelected: (source) {
     if (source == ImagePickerSource.camera) {
-      // Open camera
-      _pickFromCamera();
+      pickFromCamera();
     } else {
-      // Open gallery
-      _pickFromGallery();
+      pickFromGallery();
     }
   },
 );
-```
 
-**Advanced with custom options:**
-
-```dart
+// Hide options / customize labels and icons
 MaxUIImagePickerSheet.showAdvanced(
   context: context,
-  title: 'Select Photo',
-  onSourceSelected: (source) {
-    debugPrint('Selected: $source');
-  },
+  title: 'Add Photo',
   showCamera: true,
   showGallery: true,
+  cameraIcon: Icons.camera_alt,
+  onSourceSelected: (source) => handleSource(source),
 );
 ```
 
-**Parameters:**
-- `context` - Build context (required)
-- `onSourceSelected` - Callback with selected source (required)
-- `title` - Sheet title
-- `maxHeight` - Maximum height
-- `showCamera` - Show camera option
-- `showGallery` - Show gallery option
+---
+
+## Theming
+
+### MaxUIColors
+
+Set brand colors once for all form and navigation widgets:
+
+```dart
+MaxUIColors.configure(
+  primary: const Color(0xFF009688),
+  border: const Color(0xFFE0E0E0),
+  textDark: const Color(0xFF212121),
+  fieldFill: const Color(0xFFF8F8F8),
+);
+
+MaxUIColors.reset(); // restore defaults
+```
+
+Individual widgets also accept their own color, padding, and style parameters. Pass `decoration`, `InputDecoration`, or builder callbacks when you need full control.
 
 ---
 
-## Architecture
+## Customization cheat sheet
 
-### Clean Architecture Principles
+Quick reference for the most useful knobs per widget. All are optional unless marked **required**.
 
-- **Separation of Concerns** - Each component in its own module
-- **No Hardcoded Values** - All styling is configurable
-- **Theme Integration** - Uses `Theme.of(context)`
-- **Reusable Components** - Generic widgets with custom builders
-- **Null Safety** - Full null-safety support
+### Global
 
-### Component Structure
+| Knob | Type | Purpose |
+|------|------|---------|
+| `MaxUIColors.configure(...)` | static | Set `primary`, `border`, `textDark`, `fieldFill` app-wide |
+| `MaxUIColors.reset()` | static | Restore default palette |
+
+---
+
+### MaxUIAppBar
+
+| Knob | Purpose |
+|------|---------|
+| `title` **required** | Title text |
+| `titleWidget` | Replace default title widget |
+| `leading` / `actions` | Left and right widgets |
+| `backgroundColor` / `backgroundGradient` | Bar background |
+| `titleColor` / `titleStyle` | Title appearance |
+| `height` / `padding` | Size and insets |
+| `showShadow` / `elevation` / `shadowColor` / `shadowOffset` | Shadow control |
+| `centerTitle` / `onTitleTap` | Layout and interaction |
+| `decoration` | Full background override |
+| `bottom` / `bottomBorder` / `safeAreaTop` | Extra chrome |
+
+---
+
+### MaxUISnackbar
+
+| Knob | Purpose |
+|------|---------|
+| `.success` / `.error` / `.warning` / `.info` | Preset types |
+| `message` **required** | Snackbar text |
+| `backgroundColor` / `iconColor` / `textColor` | Override preset colors |
+| `icon` / `leading` / `content` | Custom icon or entire content row |
+| `duration` / `action` | Timing and action button |
+| `margin` / `padding` / `width` / `elevation` | Layout |
+| `borderRadius` / `shape` / `behavior` | Shape and floating style |
+| `dismissDirection` / `showCloseIcon` | Dismiss behaviour |
+
+---
+
+### MaxUITextField
+
+| Knob | Purpose |
+|------|---------|
+| `label` / `hint` **required** | Label and placeholder |
+| `controller` / `focusNode` / `validator` | Form wiring |
+| `keyboardType` / `obscureText` / `maxLines` / `readOnly` | Input behaviour |
+| `prefixIcon` / `suffixIcon` / `prefix` / `suffix` | Field adornments |
+| `onChanged` / `onFieldSubmitted` / `onTap` / `onTapOutside` | Callbacks |
+| `labelStyle` / `textStyle` / `hintStyle` / `errorStyle` | Typography |
+| `fillColor` / `borderColor` / `focusedBorderColor` / `errorBorderColor` | Colors |
+| `borderRadius` / `borderWidth` / `contentPadding` | Shape and spacing |
+| `labelSpacing` / `bottomSpacing` / `showLabel` / `labelWidget` | Layout |
+| `decoration` | **Full** `InputDecoration` override |
+
+---
+
+### MaxUIDropdown\<T\>
+
+| Knob | Purpose |
+|------|---------|
+| `items` / `onChanged` **required** | Data and selection callback |
+| `value` / `hint` | Current selection and placeholder |
+| `itemBuilder` / `selectedItemBuilder` / `hintBuilder` | Custom widgets per row |
+| `enabled` / `isExpanded` / `isDense` / `alignment` | Behaviour and layout |
+| `borderRadius` / `borderWidth` / `showBorder` | Shape |
+| `backgroundColor` / `borderColor` / `dropdownColor` | Colors |
+| `hintStyle` / `valueStyle` | Text styles |
+| `dropdownIcon` / `icon` / `iconColor` / `iconSize` | Chevron |
+| `contentPadding` / `menuMaxHeight` / `itemHeight` / `elevation` | Menu sizing |
+| `decoration` | Full outer `BoxDecoration` override |
+
+---
+
+### MaxUIDropdownField
+
+| Knob | Purpose |
+|------|---------|
+| `label` / `hint` / `items` / `onChanged` **required** | Core field setup |
+| `value` | Current selection |
+| `isLoading` / `readOnly` | Loading spinner vs disabled |
+| `labelWidget` / `labelStyle` / `showLabel` | Label area |
+| `hintStyle` / `valueStyle` / `itemStyle` | Text styles |
+| `fillColor` / `borderColor` / `dropdownColor` / `iconColor` | Colors |
+| `borderRadius` / `fieldPadding` / `itemPadding` | Shape and insets |
+| `boxShadow` / `elevation` / `menuMaxHeight` | Menu depth and size |
+| `dropdownIcon` / `iconSize` | Chevron |
+| `loadingWidget` / `loadingHeight` | Custom loading state |
+| `itemBuilder` / `selectedBuilder` | Custom menu rows |
+| `decoration` / `dropdownDecoration` | Outer and inner box overrides |
+
+---
+
+### MaxUIBottomNavBar
+
+| Knob | Purpose |
+|------|---------|
+| `currentIndex` / `onTap` / `destinations` **required** | Tab state |
+| `MaxUIBottomNavDestination.label` **required** | Tab label |
+| `icon` / `iconPath` / `iconWidget` | Icon source (Material, SVG, or custom widget) |
+| `selectedColor` / `unselectedColor` / `backgroundColor` | Colors |
+| `backgroundGradient` / `boxShadow` / `borderRadius` / `border` | Bar chrome |
+| `padding` / `itemPadding` / `mainAxisAlignment` | Layout |
+| `selectedScale` / `scaleDuration` / `scaleCurve` | Icon animation |
+| `labelStyle` / `selectedLabelStyle` / `useMarquee` | Label appearance |
+| `showSafeAreaPadding` / `extraBottomPadding` | Bottom inset |
+| `itemBuilder` | **Full** custom tab widget |
+| `decoration` | Full bar background override |
+
+---
+
+### MaxUIContainer / MaxUICard / MaxUIGradientContainer
+
+| Knob | Purpose |
+|------|---------|
+| `child` **required** | Inner content |
+| `backgroundColor` / `backgroundGradient` | Fill |
+| `padding` / `margin` / `width` / `height` | Size and spacing |
+| `borderRadius` / `borderColor` / `borderWidth` / `border` | Borders |
+| `showShadow` / `elevation` / `shadowColor` / `shadowOffset` | Shadow |
+| `alignment` / `constraints` / `clipBehavior` | Layout |
+| `onTap` / `enableTap` | Tap handling |
+| `decoration` | **Full** `BoxDecoration` override (Container only) |
+| `onTap` / `showRipple` | Tap + ripple (Card only) |
+| `gradient` | Background gradient (GradientContainer only) |
+
+---
+
+### MaxUIBottomSheet
+
+| Knob | Purpose |
+|------|---------|
+| `context` / `child` **required** | Sheet host and body |
+| `title` / `titleWidget` / `header` | Header area |
+| `showDragIndicator` / `dragIndicatorWidth` / `dragIndicatorColor` | Drag handle |
+| `maxHeight` / `constraints` / `contentPadding` | Size |
+| `backgroundColor` / `borderRadius` / `shape` | Appearance |
+| `showCloseButton` / `closeIcon` / `titleStyle` | Header controls |
+| `showDivider` / `dividerColor` | Separator below title |
+| `enableDrag` / `isDismissible` / `animationDuration` | Behaviour |
+| `wrapper` | Wrap entire sheet content |
+| `MaxUIBottomSheetBuilder.showCustom` + `builder` | Fully custom sheet |
+
+---
+
+### MaxUIImagePickerSheet
+
+| Knob | Purpose |
+|------|---------|
+| `context` / `onSourceSelected` **required** | Show sheet and handle pick |
+| `title` / `titleWidget` | Header |
+| `cameraLabel` / `galleryLabel` + descriptions | Option text |
+| `showCamera` / `showGallery` | Toggle sources (advanced) |
+| `cameraIcon` / `galleryIcon` / `cameraLeading` / `galleryLeading` | Icons |
+| `optionStyle` (`MaxUIImagePickerOptionStyle`) | Row padding, borders, icon box, text |
+| `optionBuilder` | **Full** custom option row |
+| `maxHeight` / `backgroundColor` / `borderRadius` | Sheet chrome (passed to bottom sheet) |
+
+---
+
+### CharacterBasedMarquee
+
+Used internally by bottom nav labels; can be used standalone.
+
+| Knob | Purpose |
+|------|---------|
+| `child` **required** | Usually a `Text` widget |
+| `widthInCharacters` **required** | Scroll threshold |
+| `duration` / `minDuration` / `maxDuration` | Scroll speed |
+| `gap` / `widthFactor` / `curve` | Animation tuning |
+
+---
+
+## Project structure
 
 ```
-component/
-├── custom_component.dart       # Main widget
-├── component.dart              # Re-export
+lib/
+├── max_ui_v1.dart
+└── src/
+    ├── components/
+    │   ├── appbar/
+    │   ├── snackbar/
+    │   ├── text_field/
+    │   ├── dropdown/
+    │   ├── dropdown_field/
+    │   ├── bottom_nav/
+    │   ├── container/
+    │   ├── bottom_sheet/
+    │   └── image_picker_sheet/
+    ├── theme/
+    │   └── max_ui_colors.dart
+    └── widgets/
+        └── character_based_marquee.dart
+test/components/          # Widget tests per component
+lib/main.dart             # Demo app
 ```
-
-Each component is self-contained with:
-- No dependencies on other components (except bottom sheet)
-- Complete documentation comments
-- Example usage in comments
-- Multiple variants if applicable
 
 ---
 
 ## Testing
 
-Run tests:
-
 ```bash
 flutter test
 ```
 
-Test coverage:
-
-```bash
-flutter test --coverage
-```
-
-View coverage report:
-
-```bash
-genhtml coverage/lcov.info -o coverage/html
-open coverage/html/index.html
-```
-
-## Theming
-
-All components respect Material Design 3 themes:
-
-```dart
-MaterialApp(
-  theme: ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: Colors.deepPurple,
-    ),
-    useMaterial3: true,
-  ),
-  home: MyScreen(),
-)
-```
-
-Components automatically use theme colors for:
-- Background colors
-- Text colors
-- Accent colors
-- Border colors
-
-Override specific colors by passing parameters to components.
-
 ---
 
-## Migration Path: Image Picker to Plugin
+## Example app
 
-The Image Picker implementation is designed to be easily converted to a native plugin:
-
-```dart
-// Current implementation
-MaxUIImagePickerSheet.show(
-  context: context,
-  onSourceSelected: (source) {
-    // Handle selection
-  },
-);
-
-// Future: Can be migrated to MethodChannel for native implementation
-// while keeping the exact same UI/API
+```bash
+flutter run
 ```
 
-To convert to a plugin:
-1. Create native Android/iOS code for image picking
-2. Use MethodChannel in `ImagePickerHelper`
-3. Keep the UI (`MaxUIImagePickerSheet`) unchanged
-4. Update the backend implementation
-
----
-
-## Contributing
-
-When adding new components:
-
-1. Create a new folder in `/lib/src/components/`
-2. Implement the widget in a `custom_*.dart` file
-3. Create an export file `*.dart`
-4. Add documentation comments
-5. Export from main library
-6. Add widget tests
-7. Add usage example to `main.dart`
+The demo in `lib/main.dart` exercises every component interactively.
 
 ---
 
 ## Changelog
 
 ### v1.0.0
-- Initial release
-- Custom AppBar
-- Snackbar system with 4 variants
-- Generic Dropdown widget
-- Container variants (Container, Card, GradientContainer)
-- Modal Bottom Sheet
-- Image Picker Sheet (UI only)
-- Complete documentation
-- Widget tests
+- Initial release with AppBar, Snackbar, Dropdown, Container, Bottom Sheet, Image Picker
+- Added MaxUITextField, MaxUIDropdownField, MaxUIBottomNavBar
+- Added MaxUIColors and CharacterBasedMarquee
+- Extensive customization parameters on all components
 
 ---
 
 ## License
 
-This project is licensed under the MIT License - see LICENSE file for details.
-
----
-
-## Example App
-
-To run the example app:
-
-```bash
-cd .
-flutter run
-```
-
-The example demonstrates all components with:
-- Interactive demos
-- Theme integration
-- Best practices
-- All available options
-
----
-
-## Support
-
-For issues, questions, or suggestions:
-1. Check the example app for usage patterns
-2. Review component documentation
-3. Run the tests to verify component behavior
-
----
-
-## Roadmap
-
-- [ ] Additional button variants
-- [ ] Toast notifications
-- [ ] Dialog variants
-- [ ] Date/Time pickers
-- [ ] More animation options
-- [ ] Accessibility improvements
-- [ ] Performance optimizations
+MIT License — see LICENSE for details.
