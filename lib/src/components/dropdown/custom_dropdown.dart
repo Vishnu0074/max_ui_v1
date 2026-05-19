@@ -1,67 +1,43 @@
 import 'package:flutter/material.dart';
 
-/// A customizable dropdown widget with generic type support
-/// and flexible item rendering.
+/// Generic dropdown with custom builders and full styling control.
 ///
-/// This widget provides a more flexible alternative to DropdownButton
-/// with support for custom item builders and consistent styling.
-///
-/// Example:
-/// ```dart
-/// MaxUIDropdown<String>(
-///   items: ['Option 1', 'Option 2', 'Option 3'],
-///   onChanged: (value) => print(value),
-///   hint: 'Select an option',
-/// )
-/// ```
+/// Pass [decoration] to override the outer container [BoxDecoration].
 class MaxUIDropdown<T> extends StatefulWidget {
-  /// List of items to display in dropdown
   final List<T> items;
-
-  /// Callback when item is selected
   final ValueChanged<T> onChanged;
-
-  /// Currently selected value
   final T? value;
-
-  /// Hint text when no item is selected
   final String hint;
 
-  /// Custom builder for dropdown items
   final Widget Function(BuildContext, T)? itemBuilder;
-
-  /// Custom builder for selected item display
   final Widget Function(BuildContext, T)? selectedItemBuilder;
+  final Widget Function(BuildContext, T?)? hintBuilder;
 
-  /// Whether dropdown is enabled
   final bool enabled;
-
-  /// Dropdown border radius
   final double borderRadius;
-
-  /// Dropdown background color
+  final double borderWidth;
   final Color? backgroundColor;
-
-  /// Dropdown border color
+  final Color? disabledBackgroundColor;
   final Color? borderColor;
-
-  /// Hint text style
+  final Color? dropdownColor;
   final TextStyle? hintStyle;
-
-  /// Selected value text style
   final TextStyle? valueStyle;
-
-  /// Dropdown elevation/shadow
   final double elevation;
-
-  /// Icon color
+  final IconData dropdownIcon;
   final Color? iconColor;
-
-  /// Whether to show border
+  final double iconSize;
+  final EdgeInsetsGeometry iconPadding;
   final bool showBorder;
+  final EdgeInsetsGeometry contentPadding;
+  final double? menuMaxHeight;
+  final double? itemHeight;
+  final bool isExpanded;
+  final bool isDense;
+  final AlignmentGeometry alignment;
 
-  /// Custom padding for dropdown content
-  final EdgeInsets contentPadding;
+  final BoxDecoration? decoration;
+  final Widget? underline;
+  final Widget? icon;
 
   const MaxUIDropdown({
     super.key,
@@ -71,19 +47,34 @@ class MaxUIDropdown<T> extends StatefulWidget {
     this.hint = 'Select item',
     this.itemBuilder,
     this.selectedItemBuilder,
+    this.hintBuilder,
     this.enabled = true,
     this.borderRadius = 12.0,
+    this.borderWidth = 1.0,
     this.backgroundColor,
+    this.disabledBackgroundColor,
     this.borderColor,
+    this.dropdownColor,
     this.hintStyle,
     this.valueStyle,
     this.elevation = 2.0,
+    this.dropdownIcon = Icons.expand_more,
     this.iconColor,
+    this.iconSize = 24,
+    this.iconPadding = const EdgeInsets.only(right: 8),
     this.showBorder = true,
     this.contentPadding = const EdgeInsets.symmetric(
-      horizontal: 16.0,
-      vertical: 12.0,
+      horizontal: 16,
+      vertical: 12,
     ),
+    this.menuMaxHeight,
+    this.itemHeight,
+    this.isExpanded = true,
+    this.isDense = false,
+    this.alignment = AlignmentDirectional.centerStart,
+    this.decoration,
+    this.underline,
+    this.icon,
   });
 
   @override
@@ -110,45 +101,47 @@ class _MaxUIDropdownState<T> extends State<MaxUIDropdown<T>> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bgColor = widget.backgroundColor ?? theme.scaffoldBackgroundColor;
+    final bgColor = widget.enabled
+        ? (widget.backgroundColor ?? theme.scaffoldBackgroundColor)
+        : (widget.disabledBackgroundColor ?? Colors.grey.shade200);
     final brdrColor = widget.borderColor ?? theme.dividerColor;
     final textColor = theme.textTheme.bodyMedium?.color ?? Colors.black;
 
     return Container(
-      decoration: BoxDecoration(
-        color: widget.enabled ? bgColor : Colors.grey.shade200,
-        border: widget.showBorder
-            ? Border.all(
-                color: brdrColor,
-                width: 1.0,
-              )
-            : null,
-        borderRadius: BorderRadius.circular(widget.borderRadius),
-      ),
+      decoration: widget.decoration ??
+          BoxDecoration(
+            color: bgColor,
+            border: widget.showBorder
+                ? Border.all(color: brdrColor, width: widget.borderWidth)
+                : null,
+            borderRadius: BorderRadius.circular(widget.borderRadius),
+          ),
       child: DropdownButton<T>(
         value: _selectedValue,
         onChanged: widget.enabled
             ? (T? newValue) {
                 if (newValue != null) {
-                  setState(() {
-                    _selectedValue = newValue;
-                  });
+                  setState(() => _selectedValue = newValue);
                   widget.onChanged(newValue);
                 }
               }
             : null,
-        isExpanded: true,
-        underline: const SizedBox.shrink(),
+        isExpanded: widget.isExpanded,
+        isDense: widget.isDense,
+        alignment: widget.alignment,
+        underline: widget.underline ?? const SizedBox.shrink(),
+        dropdownColor: widget.dropdownColor,
+        menuMaxHeight: widget.menuMaxHeight,
+        itemHeight: widget.itemHeight,
         hint: Padding(
           padding: widget.contentPadding,
-          child: Text(
-            widget.hint,
-            style: widget.hintStyle ??
-                TextStyle(
-                  color: Colors.grey.shade500,
-                  fontSize: 14,
+          child: widget.hintBuilder != null
+              ? widget.hintBuilder!(context, null)
+              : Text(
+                  widget.hint,
+                  style: widget.hintStyle ??
+                      TextStyle(color: Colors.grey.shade500, fontSize: 14),
                 ),
-          ),
         ),
         items: widget.items.map((T item) {
           return DropdownMenuItem<T>(
@@ -160,28 +153,25 @@ class _MaxUIDropdownState<T> extends State<MaxUIDropdown<T>> {
                   : Text(
                       item.toString(),
                       style: widget.valueStyle ??
-                          TextStyle(
-                            color: textColor,
-                            fontSize: 14,
-                          ),
+                          TextStyle(color: textColor, fontSize: 14),
                     ),
             ),
           );
         }).toList(),
         selectedItemBuilder: widget.selectedItemBuilder != null
-            ? (BuildContext context) {
-                return widget.items.map((T item) {
-                  return widget.selectedItemBuilder!(context, item);
-                }).toList();
-              }
+            ? (context) => widget.items
+                .map((item) => widget.selectedItemBuilder!(context, item))
+                .toList()
             : null,
-        icon: Padding(
-          padding: const EdgeInsets.only(right: 8.0),
-          child: Icon(
-            Icons.expand_more,
-            color: widget.iconColor ?? theme.primaryColor,
-          ),
-        ),
+        icon: widget.icon ??
+            Padding(
+              padding: widget.iconPadding,
+              child: Icon(
+                widget.dropdownIcon,
+                color: widget.iconColor ?? theme.primaryColor,
+                size: widget.iconSize,
+              ),
+            ),
         elevation: widget.elevation.toInt(),
         borderRadius: BorderRadius.circular(widget.borderRadius),
       ),
@@ -189,25 +179,18 @@ class _MaxUIDropdownState<T> extends State<MaxUIDropdown<T>> {
   }
 }
 
-/// Dropdown menu item widget with custom styling
-class MaxUIDropdownItem<T> extends StatelessWidget {
-  /// The display label for the item
+/// Styled row for use inside [MaxUIDropdown] [itemBuilder].
+class MaxUIDropdownItem extends StatelessWidget {
   final String label;
-
-  /// Optional leading icon
   final IconData? leadingIcon;
-
-  /// Optional trailing widget
   final Widget? trailing;
-
-  /// Item text color
   final Color? textColor;
-
-  /// Item background color
   final Color? backgroundColor;
-
-  /// Whether item is enabled
+  final TextStyle? textStyle;
+  final double iconSize;
+  final double spacing;
   final bool enabled;
+  final EdgeInsetsGeometry padding;
 
   const MaxUIDropdownItem({
     super.key,
@@ -216,7 +199,11 @@ class MaxUIDropdownItem<T> extends StatelessWidget {
     this.trailing,
     this.textColor,
     this.backgroundColor,
+    this.textStyle,
+    this.iconSize = 18,
+    this.spacing = 8,
     this.enabled = true,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
@@ -226,23 +213,17 @@ class MaxUIDropdownItem<T> extends StatelessWidget {
 
     return Container(
       color: backgroundColor,
+      padding: padding,
       child: Row(
         children: [
           if (leadingIcon != null) ...[
-            Icon(
-              leadingIcon,
-              color: textCol,
-              size: 18,
-            ),
-            const SizedBox(width: 8),
+            Icon(leadingIcon, color: textCol, size: iconSize),
+            SizedBox(width: spacing),
           ],
           Expanded(
             child: Text(
               label,
-              style: TextStyle(
-                color: textCol,
-                fontSize: 14,
-              ),
+              style: textStyle ?? TextStyle(color: textCol, fontSize: 14),
             ),
           ),
           if (trailing != null) trailing!,

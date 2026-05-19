@@ -1,58 +1,42 @@
 import 'package:flutter/material.dart';
 
-/// A customizable AppBar widget that follows Material Design principles
-/// with Theme-aware styling and flexible layout options.
+/// A customizable AppBar with theme-aware defaults and full layout control.
 ///
-/// This widget provides a more flexible alternative to the standard AppBar
-/// with support for custom heights, gradient backgrounds, and shadow effects.
-///
-/// Example:
-/// ```dart
-/// MaxUIAppBar(
-///   title: 'My App',
-///   onTitleTap: () => print('Title tapped'),
-/// )
-/// ```
+/// Pass [titleWidget] to replace the default title [Text], or [decoration] to
+/// override the entire bar background styling.
 class MaxUIAppBar extends StatelessWidget implements PreferredSizeWidget {
-  /// The title text displayed in the app bar
   final String title;
-
-  /// Widget to display on the left side of the title
+  final Widget? titleWidget;
   final Widget? leading;
-
-  /// List of widgets to display on the right side
   final List<Widget> actions;
 
-  /// Custom height of the app bar (defaults to 56)
   final double height;
-
-  /// Enable shadow below the app bar
   final bool showShadow;
-
-  /// Custom background color (uses theme primary color if not provided)
   final Color? backgroundColor;
-
-  /// Custom title text color (uses theme onPrimary if not provided)
   final Color? titleColor;
-
-  /// Text style for the title
   final TextStyle? titleStyle;
-
-  /// Whether to use a gradient background
   final Gradient? backgroundGradient;
-
-  /// Callback when title is tapped
   final VoidCallback? onTitleTap;
-
-  /// Whether to center the title
   final bool centerTitle;
-
-  /// Elevation/shadow depth
   final double elevation;
+  final Color? shadowColor;
+  final Offset shadowOffset;
+  final double shadowBlurRadius;
+
+  final EdgeInsetsGeometry padding;
+  final double leadingSpacing;
+  final double actionSpacing;
+  final MainAxisAlignment rowAlignment;
+  final bool safeAreaTop;
+
+  final Decoration? decoration;
+  final Border? bottomBorder;
+  final Widget? bottom;
 
   const MaxUIAppBar({
     super.key,
     required this.title,
+    this.titleWidget,
     this.leading,
     this.actions = const [],
     this.height = 56.0,
@@ -64,6 +48,17 @@ class MaxUIAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onTitleTap,
     this.centerTitle = false,
     this.elevation = 2.0,
+    this.shadowColor,
+    this.shadowOffset = Offset.zero,
+    this.shadowBlurRadius = 0,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.leadingSpacing = 8,
+    this.actionSpacing = 8,
+    this.rowAlignment = MainAxisAlignment.start,
+    this.safeAreaTop = false,
+    this.decoration,
+    this.bottomBorder,
+    this.bottom,
   });
 
   @override
@@ -71,68 +66,91 @@ class MaxUIAppBar extends StatelessWidget implements PreferredSizeWidget {
     final theme = Theme.of(context);
     final bgColor = backgroundColor ?? theme.primaryColor;
     final titleClr = titleColor ?? theme.colorScheme.onPrimary;
+    final resolvedShadow = shadowColor ?? Colors.black.withValues(alpha: 0.1);
+    final blur = shadowBlurRadius > 0 ? shadowBlurRadius : elevation;
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: backgroundGradient,
-        color: backgroundGradient == null ? bgColor : null,
-        boxShadow: showShadow
-            ? [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: elevation,
-                  offset: Offset(0, elevation / 2),
+    Widget bar = Container(
+      decoration: decoration ??
+          BoxDecoration(
+            gradient: backgroundGradient,
+            color: backgroundGradient == null ? bgColor : null,
+            border: bottomBorder,
+            boxShadow: showShadow
+                ? [
+                    BoxShadow(
+                      color: resolvedShadow,
+                      blurRadius: blur,
+                      offset: shadowOffset == Offset.zero
+                          ? Offset(0, elevation / 2)
+                          : shadowOffset,
+                    ),
+                  ]
+                : null,
+          ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: padding,
+            child: Row(
+              mainAxisAlignment: rowAlignment,
+              children: [
+                if (leading != null) ...[
+                  leading!,
+                  SizedBox(width: leadingSpacing),
+                ],
+                Expanded(
+                  child: centerTitle
+                      ? Center(child: _buildTitle(titleClr))
+                      : _buildTitle(titleClr),
                 ),
-              ]
-            : null,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: Row(
-          children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 8.0)],
-            Expanded(
-              child: centerTitle
-                  ? Center(child: _buildTitleWidget(titleClr, titleStyle))
-                  : _buildTitleWidget(titleClr, titleStyle),
+                if (actions.isNotEmpty)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: actions.map((action) {
+                      return Padding(
+                        padding: EdgeInsets.only(left: actionSpacing),
+                        child: action,
+                      );
+                    }).toList(),
+                  ),
+              ],
             ),
-            if (actions.isNotEmpty)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: actions.map((action) {
-                  return Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
-                    child: action,
-                  );
-                }).toList(),
-              ),
-          ],
-        ),
+          ),
+          if (bottom != null) bottom!,
+        ],
       ),
     );
+
+    if (safeAreaTop) {
+      bar = SafeArea(bottom: false, child: bar);
+    }
+
+    return bar;
   }
 
-  /// Builds the title widget with optional tap handler
-  Widget _buildTitleWidget(Color titleColor, TextStyle? customStyle) {
-    final widget = Text(
-      title,
-      style:
-          customStyle ??
-          TextStyle(
-            color: titleColor,
-            fontSize: 18.0,
-            fontWeight: FontWeight.w600,
-          ),
-      overflow: TextOverflow.ellipsis,
-    );
+  Widget _buildTitle(Color titleColor) {
+    final widget = titleWidget ??
+        Text(
+          title,
+          style: titleStyle ??
+              TextStyle(
+                color: titleColor,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+          overflow: TextOverflow.ellipsis,
+        );
 
     if (onTitleTap != null) {
       return GestureDetector(onTap: onTitleTap, child: widget);
     }
-
     return widget;
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(height);
+  Size get preferredSize {
+    final bottomHeight = bottom != null ? 48.0 : 0.0;
+    return Size.fromHeight(height + bottomHeight);
+  }
 }

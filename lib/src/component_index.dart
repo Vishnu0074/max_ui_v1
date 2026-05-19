@@ -14,6 +14,11 @@ export 'components/dropdown/dropdown.dart';
 export 'components/container/container.dart';
 export 'components/bottom_sheet/bottom_sheet.dart';
 export 'components/image_picker_sheet/image_picker.dart';
+export 'components/text_field/text_field.dart';
+export 'components/dropdown_field/dropdown_field.dart';
+export 'components/bottom_nav/bottom_nav.dart';
+export 'theme/max_ui_colors.dart';
+export 'widgets/character_based_marquee.dart';
 
 // ============================================================================
 // QUICK REFERENCE GUIDE

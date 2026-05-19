@@ -70,6 +70,15 @@ class MaxUIContainer extends StatelessWidget {
   /// Whether the container responds to taps
   final bool enableTap;
 
+  /// How to clip children to the decoration shape
+  final Clip clipBehavior;
+
+  /// Optional size constraints
+  final BoxConstraints? constraints;
+
+  /// Offset for the shadow
+  final Offset shadowOffset;
+
   const MaxUIContainer({
     super.key,
     required this.child,
@@ -90,6 +99,9 @@ class MaxUIContainer extends StatelessWidget {
     this.alignment,
     this.onTap,
     this.enableTap = false,
+    this.clipBehavior = Clip.none,
+    this.constraints,
+    this.shadowOffset = Offset.zero,
   });
 
   @override
@@ -116,7 +128,9 @@ class MaxUIContainer extends StatelessWidget {
                   BoxShadow(
                     color: shadowCol,
                     blurRadius: elevation,
-                    offset: Offset(0, elevation / 2),
+                    offset: shadowOffset == Offset.zero
+                        ? Offset(0, elevation / 2)
+                        : shadowOffset,
                   ),
                 ]
               : null,
@@ -128,6 +142,8 @@ class MaxUIContainer extends StatelessWidget {
       margin: margin,
       padding: padding,
       alignment: alignment,
+      constraints: constraints,
+      clipBehavior: clipBehavior,
       decoration: boxDecoration,
       child: child,
     );

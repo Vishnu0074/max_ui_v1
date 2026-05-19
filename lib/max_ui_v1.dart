@@ -10,6 +10,7 @@
 /// - Reusable Container widgets with shadows and gradients
 /// - Modal Bottom Sheet implementation
 /// - Image Picker UI (UI-only, ready for native plugin conversion)
+/// - Text field, labeled dropdown field, and bottom navigation bar
 ///
 /// ## Getting Started
 /// Import the library:
@@ -35,3 +36,8 @@ export 'src/components/dropdown/dropdown.dart';
 export 'src/components/container/container.dart';
 export 'src/components/bottom_sheet/bottom_sheet.dart';
 export 'src/components/image_picker_sheet/image_picker.dart';
+export 'src/components/text_field/text_field.dart';
+export 'src/components/dropdown_field/dropdown_field.dart';
+export 'src/components/bottom_nav/bottom_nav.dart';
+export 'src/theme/max_ui_colors.dart';
+export 'src/widgets/character_based_marquee.dart';

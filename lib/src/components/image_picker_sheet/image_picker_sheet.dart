@@ -1,74 +1,121 @@
 import 'package:flutter/material.dart';
 import '../bottom_sheet/custom_bottom_sheet.dart';
 
-/// Enum for image picker source selection
-enum ImagePickerSource {
-  /// Pick image from camera
-  camera,
+enum ImagePickerSource { camera, gallery }
 
-  /// Pick image from gallery/photo library
-  gallery,
+/// Styling for each option row in the image picker sheet.
+class MaxUIImagePickerOptionStyle {
+  final EdgeInsetsGeometry padding;
+  final double borderRadius;
+  final Color? borderColor;
+  final double borderWidth;
+  final double iconContainerSize;
+  final double iconSize;
+  final Color? iconBackgroundColor;
+  final Color? iconColor;
+  final TextStyle? labelStyle;
+  final TextStyle? descriptionStyle;
+  final IconData trailingIcon;
+  final Color? trailingIconColor;
+  final double trailingIconSize;
+  final Color? splashColor;
+  final double spacing;
+
+  const MaxUIImagePickerOptionStyle({
+    this.padding = const EdgeInsets.all(16),
+    this.borderRadius = 12,
+    this.borderColor,
+    this.borderWidth = 1,
+    this.iconContainerSize = 56,
+    this.iconSize = 28,
+    this.iconBackgroundColor,
+    this.iconColor,
+    this.labelStyle,
+    this.descriptionStyle,
+    this.trailingIcon = Icons.arrow_forward_ios,
+    this.trailingIconColor,
+    this.trailingIconSize = 16,
+    this.splashColor,
+    this.spacing = 16,
+  });
 }
 
-/// A UI-only image picker bottom sheet
-///
-/// This widget provides a visual interface for selecting image source
-/// (camera or gallery). The actual image picking logic is handled by
-/// the callback, allowing for flexible integration with different
-/// image picker packages (image_picker, multi_image_picker, etc.)
-///
-/// This structure allows for easy conversion to a native plugin later
-/// using MethodChannel by moving the selection logic to native code.
-///
-/// Example:
-/// ```dart
-/// MaxUIImagePickerSheet.show(
-///   context: context,
-///   onSourceSelected: (source) {
-///     if (source == ImagePickerSource.camera) {
-///       // Open camera
-///     } else {
-///       // Open gallery
-///     }
-///   },
-/// )
-/// ```
+/// UI-only image picker bottom sheet with full customization.
 class MaxUIImagePickerSheet {
-  /// Show the image picker bottom sheet
   static Future<ImagePickerSource?> show({
     required BuildContext context,
     required Function(ImagePickerSource) onSourceSelected,
     String title = 'Pick Image',
+    String cameraLabel = 'Take Photo',
+    String cameraDescription = 'Use your camera',
+    String galleryLabel = 'Choose from Gallery',
+    String galleryDescription = 'Select from your photos',
     VoidCallback? onClosed,
     double maxHeight = 0.5,
+    MaxUIImagePickerOptionStyle optionStyle = const MaxUIImagePickerOptionStyle(),
+    double optionSpacing = 8,
+    EdgeInsetsGeometry? contentPadding,
+    Color? backgroundColor,
+    double borderRadius = 20,
+    Widget? titleWidget,
+    bool showCloseButton = true,
   }) {
     return MaxUIBottomSheet.show<ImagePickerSource?>(
       context: context,
       title: title,
+      titleWidget: titleWidget,
       maxHeight: maxHeight,
+      backgroundColor: backgroundColor,
+      borderRadius: borderRadius,
+      contentPadding: contentPadding ?? const EdgeInsets.all(16),
+      showCloseButton: showCloseButton,
       onClosed: onClosed,
       child: _ImagePickerSheetContent(
         onSourceSelected: onSourceSelected,
+        cameraLabel: cameraLabel,
+        cameraDescription: cameraDescription,
+        galleryLabel: galleryLabel,
+        galleryDescription: galleryDescription,
+        optionStyle: optionStyle,
+        optionSpacing: optionSpacing,
       ),
     );
   }
 
-  /// Show a custom image picker sheet with more options
   static Future<ImagePickerSource?> showAdvanced({
     required BuildContext context,
     required Function(ImagePickerSource) onSourceSelected,
     String title = 'Select Source',
     bool showCamera = true,
     bool showGallery = true,
+    String cameraLabel = 'Take Photo',
+    String cameraDescription = 'Capture a new photo',
+    String galleryLabel = 'Choose from Gallery',
+    String galleryDescription = 'Select existing photo',
     VoidCallback? onClosed,
     double maxHeight = 0.5,
     IconData? cameraIcon,
     IconData? galleryIcon,
+    Widget? cameraLeading,
+    Widget? galleryLeading,
+    MaxUIImagePickerOptionStyle optionStyle = const MaxUIImagePickerOptionStyle(),
+    double optionSpacing = 8,
+    EdgeInsetsGeometry? contentPadding,
+    Color? backgroundColor,
+    double borderRadius = 20,
+    Widget? titleWidget,
+    bool showCloseButton = true,
+    Widget Function(BuildContext context, ImagePickerSource source)? optionBuilder,
   }) {
     return MaxUIBottomSheet.show<ImagePickerSource?>(
       context: context,
       title: title,
+      titleWidget: titleWidget,
       maxHeight: maxHeight,
+      backgroundColor: backgroundColor,
+      borderRadius: borderRadius,
+      contentPadding: contentPadding ?? const EdgeInsets.all(16),
+      showCloseButton: showCloseButton,
       onClosed: onClosed,
       child: _AdvancedImagePickerContent(
         onSourceSelected: onSourceSelected,
@@ -76,17 +123,37 @@ class MaxUIImagePickerSheet {
         showGallery: showGallery,
         cameraIcon: cameraIcon,
         galleryIcon: galleryIcon,
+        cameraLeading: cameraLeading,
+        galleryLeading: galleryLeading,
+        cameraLabel: cameraLabel,
+        cameraDescription: cameraDescription,
+        galleryLabel: galleryLabel,
+        galleryDescription: galleryDescription,
+        optionStyle: optionStyle,
+        optionSpacing: optionSpacing,
+        optionBuilder: optionBuilder,
       ),
     );
   }
 }
 
-/// Content widget for basic image picker sheet
 class _ImagePickerSheetContent extends StatelessWidget {
   final Function(ImagePickerSource) onSourceSelected;
+  final String cameraLabel;
+  final String cameraDescription;
+  final String galleryLabel;
+  final String galleryDescription;
+  final MaxUIImagePickerOptionStyle optionStyle;
+  final double optionSpacing;
 
   const _ImagePickerSheetContent({
     required this.onSourceSelected,
+    required this.cameraLabel,
+    required this.cameraDescription,
+    required this.galleryLabel,
+    required this.galleryDescription,
+    required this.optionStyle,
+    required this.optionSpacing,
   });
 
   @override
@@ -94,20 +161,22 @@ class _ImagePickerSheetContent extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ImagePickerOption(
+        MaxUIImagePickerOption(
           icon: Icons.camera_alt,
-          label: 'Take Photo',
-          description: 'Use your camera',
+          label: cameraLabel,
+          description: cameraDescription,
+          style: optionStyle,
           onTap: () {
             Navigator.pop(context);
             onSourceSelected(ImagePickerSource.camera);
           },
         ),
-        const SizedBox(height: 8),
-        _ImagePickerOption(
+        SizedBox(height: optionSpacing),
+        MaxUIImagePickerOption(
           icon: Icons.image,
-          label: 'Choose from Gallery',
-          description: 'Select from your photos',
+          label: galleryLabel,
+          description: galleryDescription,
+          style: optionStyle,
           onTap: () {
             Navigator.pop(context);
             onSourceSelected(ImagePickerSource.gallery);
@@ -119,13 +188,21 @@ class _ImagePickerSheetContent extends StatelessWidget {
   }
 }
 
-/// Content widget for advanced image picker sheet
 class _AdvancedImagePickerContent extends StatelessWidget {
   final Function(ImagePickerSource) onSourceSelected;
   final bool showCamera;
   final bool showGallery;
   final IconData? cameraIcon;
   final IconData? galleryIcon;
+  final Widget? cameraLeading;
+  final Widget? galleryLeading;
+  final String cameraLabel;
+  final String cameraDescription;
+  final String galleryLabel;
+  final String galleryDescription;
+  final MaxUIImagePickerOptionStyle optionStyle;
+  final double optionSpacing;
+  final Widget Function(BuildContext context, ImagePickerSource source)? optionBuilder;
 
   const _AdvancedImagePickerContent({
     required this.onSourceSelected,
@@ -133,6 +210,15 @@ class _AdvancedImagePickerContent extends StatelessWidget {
     required this.showGallery,
     this.cameraIcon,
     this.galleryIcon,
+    this.cameraLeading,
+    this.galleryLeading,
+    required this.cameraLabel,
+    required this.cameraDescription,
+    required this.galleryLabel,
+    required this.galleryDescription,
+    required this.optionStyle,
+    required this.optionSpacing,
+    this.optionBuilder,
   });
 
   @override
@@ -141,110 +227,141 @@ class _AdvancedImagePickerContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showCamera)
-          _ImagePickerOption(
+          _buildOption(
+            context,
+            source: ImagePickerSource.camera,
             icon: cameraIcon ?? Icons.camera_alt,
-            label: 'Take Photo',
-            description: 'Capture a new photo',
-            onTap: () {
-              Navigator.pop(context);
-              onSourceSelected(ImagePickerSource.camera);
-            },
+            leading: cameraLeading,
+            label: cameraLabel,
+            description: cameraDescription,
           ),
-        if (showCamera && showGallery) const SizedBox(height: 8),
+        if (showCamera && showGallery) SizedBox(height: optionSpacing),
         if (showGallery)
-          _ImagePickerOption(
+          _buildOption(
+            context,
+            source: ImagePickerSource.gallery,
             icon: galleryIcon ?? Icons.image,
-            label: 'Choose from Gallery',
-            description: 'Select existing photo',
-            onTap: () {
-              Navigator.pop(context);
-              onSourceSelected(ImagePickerSource.gallery);
-            },
+            leading: galleryLeading,
+            label: galleryLabel,
+            description: galleryDescription,
           ),
         const SizedBox(height: 16),
       ],
     );
   }
+
+  Widget _buildOption(
+    BuildContext context, {
+    required ImagePickerSource source,
+    required IconData icon,
+    Widget? leading,
+    required String label,
+    required String description,
+  }) {
+    if (optionBuilder != null) {
+      return GestureDetector(
+        onTap: () {
+          Navigator.pop(context);
+          onSourceSelected(source);
+        },
+        child: optionBuilder!(context, source),
+      );
+    }
+
+    return MaxUIImagePickerOption(
+      icon: icon,
+      leading: leading,
+      label: label,
+      description: description,
+      style: optionStyle,
+      onTap: () {
+        Navigator.pop(context);
+        onSourceSelected(source);
+      },
+    );
+  }
 }
 
-/// Individual option widget for image picker
-class _ImagePickerOption extends StatelessWidget {
+/// Public option row — reusable outside the sheet.
+class MaxUIImagePickerOption extends StatelessWidget {
   final IconData icon;
+  final Widget? leading;
   final String label;
   final String description;
   final VoidCallback onTap;
+  final MaxUIImagePickerOptionStyle style;
 
-  const _ImagePickerOption({
+  const MaxUIImagePickerOption({
+    super.key,
     required this.icon,
+    this.leading,
     required this.label,
     required this.description,
     required this.onTap,
+    this.style = const MaxUIImagePickerOptionStyle(),
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final primary = theme.primaryColor;
+    final borderCol = style.borderColor ?? Colors.grey.shade200;
+    final iconBg = style.iconBackgroundColor ?? primary.withValues(alpha: 0.1);
+    final iconCol = style.iconColor ?? primary;
+    final trailCol = style.trailingIconColor ?? Colors.grey.shade400;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        splashColor: theme.primaryColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(style.borderRadius),
+        splashColor: style.splashColor ?? primary.withValues(alpha: 0.1),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: style.padding,
           decoration: BoxDecoration(
-            border: Border.all(
-              color: Colors.grey.shade200,
-              width: 1,
-            ),
-            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: borderCol, width: style.borderWidth),
+            borderRadius: BorderRadius.circular(style.borderRadius),
           ),
           child: Row(
             children: [
-              // Icon
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: theme.primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  icon,
-                  color: theme.primaryColor,
-                  size: 28,
-                ),
-              ),
-              const SizedBox(width: 16),
-
-              // Text
+              leading ??
+                  Container(
+                    width: style.iconContainerSize,
+                    height: style.iconContainerSize,
+                    decoration: BoxDecoration(
+                      color: iconBg,
+                      borderRadius:
+                          BorderRadius.circular(style.borderRadius),
+                    ),
+                    child: Icon(icon, color: iconCol, size: style.iconSize),
+                  ),
+              SizedBox(width: style.spacing),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       label,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: style.labelStyle ??
+                          theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       description,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: Colors.grey.shade600,
-                      ),
+                      style: style.descriptionStyle ??
+                          theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.grey.shade600,
+                          ),
                     ),
                   ],
                 ),
               ),
-
-              // Arrow
               Icon(
-                Icons.arrow_forward_ios,
-                color: Colors.grey.shade400,
-                size: 16,
+                style.trailingIcon,
+                color: trailCol,
+                size: style.trailingIconSize,
               ),
             ],
           ),
@@ -254,20 +371,10 @@ class _ImagePickerOption extends StatelessWidget {
   }
 }
 
-/// Image picker helper service for managing source selection callbacks
 class ImagePickerHelper {
-  /// Handle image source selection
-  /// Extend this class to add platform-specific image picker implementations
   static Future<String?> pickImage({
     required ImagePickerSource source,
   }) async {
-    // This is a placeholder for the actual image picking logic
-    // In a real implementation, this would call:
-    // - For camera: Use image_picker package or native MethodChannel
-    // - For gallery: Use image_picker package or native MethodChannel
-    // 
-    // Future refactoring can move this to a native plugin using MethodChannel
-
     switch (source) {
       case ImagePickerSource.camera:
         return _pickFromCamera();
@@ -276,17 +383,6 @@ class ImagePickerHelper {
     }
   }
 
-  /// Placeholder for camera image picking
-  static Future<String?> _pickFromCamera() async {
-    // TODO: Implement camera image picking
-    // return await ImagePicker().pickImage(source: ImageSource.camera);
-    return null;
-  }
-
-  /// Placeholder for gallery image picking
-  static Future<String?> _pickFromGallery() async {
-    // TODO: Implement gallery image picking
-    // return await ImagePicker().pickImage(source: ImageSource.gallery);
-    return null;
-  }
+  static Future<String?> _pickFromCamera() async => null;
+  static Future<String?> _pickFromGallery() async => null;
 }

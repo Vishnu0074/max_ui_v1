@@ -1,37 +1,39 @@
 import 'package:flutter/material.dart';
 
-/// A reusable modal bottom sheet widget with animation and drag support.
-///
-/// This widget provides a clean, customizable bottom sheet implementation
-/// with support for custom headers, drag indicators, and flexible content.
-///
-/// Example:
-/// ```dart
-/// MaxUIBottomSheet.show(
-///   context: context,
-///   title: 'Options',
-///   child: Column(
-///     children: [
-///       ListTile(title: Text('Option 1')),
-///       ListTile(title: Text('Option 2')),
-///     ],
-///   ),
-/// )
-/// ```
+/// Modal bottom sheet with drag support and extensive layout customization.
 class MaxUIBottomSheet {
-  /// Show a bottom sheet with the given configuration
   static Future<T?> show<T>({
     required BuildContext context,
     required Widget child,
     String? title,
+    Widget? titleWidget,
+    Widget? header,
     bool showDragIndicator = true,
+    double dragIndicatorWidth = 40,
+    double dragIndicatorHeight = 4,
+    Color? dragIndicatorColor,
     double maxHeight = 0.9,
     Color? backgroundColor,
     double borderRadius = 20.0,
     VoidCallback? onClosed,
     bool enableDrag = true,
     bool isDismissible = true,
+    bool useRootNavigator = true,
+    bool isScrollControlled = true,
     Duration animationDuration = const Duration(milliseconds: 300),
+    Curve animationCurve = Curves.easeOut,
+    EdgeInsetsGeometry contentPadding = const EdgeInsets.all(16),
+    EdgeInsetsGeometry? headerPadding,
+    bool showCloseButton = true,
+    IconData closeIcon = Icons.close,
+    Color? closeIconColor,
+    TextStyle? titleStyle,
+    bool showDivider = true,
+    Color? dividerColor,
+    double dividerHeight = 1,
+    BoxConstraints? constraints,
+    ShapeBorder? shape,
+    Widget Function(BuildContext context, Widget child)? wrapper,
   }) {
     final theme = Theme.of(context);
     final bgColor = backgroundColor ?? theme.scaffoldBackgroundColor;
@@ -39,63 +41,112 @@ class MaxUIBottomSheet {
     return showModalBottomSheet<T>(
       context: context,
       backgroundColor: Colors.transparent,
-      isScrollControlled: true,
+      isScrollControlled: isScrollControlled,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(borderRadius),
-        ),
-      ),
+      useRootNavigator: useRootNavigator,
+      shape: shape ??
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(borderRadius),
+            ),
+          ),
       builder: (BuildContext context) {
-        return AnimatedPadding(
+        Widget sheet = AnimatedPadding(
           duration: animationDuration,
+          curve: animationCurve,
           padding: MediaQuery.of(context).viewInsets,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * maxHeight,
-            ),
+            constraints: constraints ??
+                BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * maxHeight,
+                ),
             child: _MaxUIBottomSheetContent(
               title: title,
+              titleWidget: titleWidget,
+              header: header,
               child: child,
               backgroundColor: bgColor,
               showDragIndicator: showDragIndicator,
+              dragIndicatorWidth: dragIndicatorWidth,
+              dragIndicatorHeight: dragIndicatorHeight,
+              dragIndicatorColor: dragIndicatorColor,
               borderRadius: borderRadius,
-              onClosed: onClosed,
+              contentPadding: contentPadding,
+              headerPadding: headerPadding,
+              showCloseButton: showCloseButton,
+              closeIcon: closeIcon,
+              closeIconColor: closeIconColor,
+              titleStyle: titleStyle,
+              showDivider: showDivider,
+              dividerColor: dividerColor,
+              dividerHeight: dividerHeight,
             ),
           ),
         );
+
+        if (wrapper != null) {
+          sheet = wrapper(context, sheet);
+        }
+
+        return sheet;
       },
-    ).then(
-      (value) {
-        onClosed?.call();
-        return value;
-      },
-    );
+    ).then((value) {
+      onClosed?.call();
+      return value;
+    });
   }
 }
 
-/// Internal content widget for bottom sheet
 class _MaxUIBottomSheetContent extends StatelessWidget {
   final String? title;
+  final Widget? titleWidget;
+  final Widget? header;
   final Widget child;
   final Color backgroundColor;
   final bool showDragIndicator;
+  final double dragIndicatorWidth;
+  final double dragIndicatorHeight;
+  final Color? dragIndicatorColor;
   final double borderRadius;
-  final VoidCallback? onClosed;
+  final EdgeInsetsGeometry contentPadding;
+  final EdgeInsetsGeometry? headerPadding;
+  final bool showCloseButton;
+  final IconData closeIcon;
+  final Color? closeIconColor;
+  final TextStyle? titleStyle;
+  final bool showDivider;
+  final Color? dividerColor;
+  final double dividerHeight;
 
   const _MaxUIBottomSheetContent({
     required this.title,
+    required this.titleWidget,
+    required this.header,
     required this.child,
     required this.backgroundColor,
     required this.showDragIndicator,
+    required this.dragIndicatorWidth,
+    required this.dragIndicatorHeight,
+    this.dragIndicatorColor,
     required this.borderRadius,
-    this.onClosed,
+    required this.contentPadding,
+    this.headerPadding,
+    required this.showCloseButton,
+    required this.closeIcon,
+    this.closeIconColor,
+    this.titleStyle,
+    required this.showDivider,
+    this.dividerColor,
+    required this.dividerHeight,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final resolvedDragColor = dragIndicatorColor ?? Colors.grey.shade300;
+    final resolvedHeaderPadding =
+        headerPadding ?? const EdgeInsets.symmetric(horizontal: 16);
 
     return Container(
       decoration: BoxDecoration(
@@ -107,59 +158,60 @@ class _MaxUIBottomSheetContent extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Drag indicator
           if (showDragIndicator) ...[
             const SizedBox(height: 8),
             Center(
               child: Container(
-                width: 40,
-                height: 4,
+                width: dragIndicatorWidth,
+                height: dragIndicatorHeight,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
+                  color: resolvedDragColor,
+                  borderRadius: BorderRadius.circular(dragIndicatorHeight / 2),
                 ),
               ),
             ),
           ],
-
-          // Title bar
-          if (title != null) ...[
+          if (header != null)
+            header!
+          else if (title != null || titleWidget != null) ...[
             const SizedBox(height: 16),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: resolvedHeaderPadding,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    title!,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Expanded(
+                    child: titleWidget ??
+                        Text(
+                          title!,
+                          style: titleStyle ??
+                              theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
                   ),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      Icons.close,
-                      color: theme.textTheme.bodyMedium?.color,
+                  if (showCloseButton)
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Icon(
+                        closeIcon,
+                        color: closeIconColor ??
+                            theme.textTheme.bodyMedium?.color,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            Divider(
-              color: Colors.grey.shade200,
-              height: 1,
-            ),
+            if (showDivider)
+              Divider(
+                color: dividerColor ?? Colors.grey.shade200,
+                height: dividerHeight,
+              ),
           ],
-
-          // Content
           Flexible(
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: child,
-              ),
+              child: Padding(padding: contentPadding, child: child),
             ),
           ),
         ],
@@ -168,9 +220,7 @@ class _MaxUIBottomSheetContent extends StatelessWidget {
   }
 }
 
-/// Bottom sheet builder for creating custom bottom sheets
 class MaxUIBottomSheetBuilder {
-  /// Create a custom bottom sheet configuration
   static Future<T?> showCustom<T>({
     required BuildContext context,
     required WidgetBuilder builder,
@@ -179,7 +229,11 @@ class MaxUIBottomSheetBuilder {
     double borderRadius = 20.0,
     bool enableDrag = true,
     bool isDismissible = true,
-    AnimationController? animationController,
+    bool useRootNavigator = true,
+    AnimationController? transitionAnimationController,
+    ShapeBorder? shape,
+    BoxConstraints? constraints,
+    EdgeInsetsGeometry? padding,
   }) {
     final theme = Theme.of(context);
     final bgColor = backgroundColor ?? theme.scaffoldBackgroundColor;
@@ -190,14 +244,16 @@ class MaxUIBottomSheetBuilder {
       isScrollControlled: true,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
-      transitionAnimationController: animationController,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(borderRadius),
-        ),
-      ),
+      useRootNavigator: useRootNavigator,
+      transitionAnimationController: transitionAnimationController,
+      shape: shape ??
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(borderRadius),
+            ),
+          ),
       builder: (BuildContext context) {
-        return Container(
+        Widget content = Container(
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.vertical(
@@ -205,12 +261,19 @@ class MaxUIBottomSheetBuilder {
             ),
           ),
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * maxHeight,
-            ),
+            constraints: constraints ??
+                BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * maxHeight,
+                ),
             child: builder(context),
           ),
         );
+
+        if (padding != null) {
+          content = Padding(padding: padding, child: content);
+        }
+
+        return content;
       },
     );
   }

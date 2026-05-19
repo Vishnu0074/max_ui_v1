@@ -1,147 +1,180 @@
 import 'package:flutter/material.dart';
 
-/// Enum defining snackbar types with different visual styles
-enum SnackbarType {
-  /// Success message with green accent
-  success,
+enum SnackbarType { success, error, warning, info }
 
-  /// Error message with red accent
-  error,
-
-  /// Warning message with orange/yellow accent
-  warning,
-
-  /// Information message with blue accent
-  info,
-}
-
-/// A custom styled snackbar widget with animation support
-/// and multiple variant styles.
-///
-/// This provides a more customizable alternative to the standard SnackBar
-/// with predefined types (success, error, warning, info) and smooth animations.
-///
-/// Example:
-/// ```dart
-/// MaxUISnackbar.show(
-///   context: context,
-///   message: 'Operation successful!',
-///   type: SnackbarType.success,
-/// )
-/// ```
+/// Custom snackbar with type presets and full [SnackBar] parameter control.
 class MaxUISnackbar {
-  /// Show a snackbar with the given configuration
   static void show({
     required BuildContext context,
     required String message,
     SnackbarType type = SnackbarType.info,
     Duration duration = const Duration(seconds: 4),
     SnackBarAction? action,
-    double borderRadius = 12.0,
+    double borderRadius = 12,
+    Color? backgroundColor,
+    Color? iconColor,
+    Color? textColor,
+    IconData? icon,
+    Widget? leading,
+    Widget? content,
+    TextStyle? messageStyle,
+    EdgeInsetsGeometry? margin,
+    EdgeInsetsGeometry? padding,
+    double? width,
+    double elevation = 2,
+    SnackBarBehavior behavior = SnackBarBehavior.floating,
+    DismissDirection dismissDirection = DismissDirection.down,
+    ShapeBorder? shape,
+    bool showCloseIcon = false,
+    VoidCallback? onVisible,
+    Animation<double>? animation,
   }) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final defaults = _getColorsByType(type, colorScheme);
 
-    // Determine colors based on type
-    final (backgroundColor, iconColor, textColor) =
-        _getColorsByType(type, colorScheme);
+    final bg = backgroundColor ?? defaults.$1;
+    final icn = iconColor ?? defaults.$2;
+    final txt = textColor ?? defaults.$3;
+    final resolvedIcon = icon ?? _getIconByType(type);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Row(
-          children: [
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: Icon(
-                _getIconByType(type),
-                color: iconColor,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(
-                  color: textColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
+        content: content ??
+            Row(
+              children: [
+                leading ??
+                    SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: Icon(resolvedIcon, color: icn, size: 20),
+                    ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    message,
+                    style: messageStyle ??
+                        TextStyle(
+                          color: txt,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-        backgroundColor: backgroundColor,
+        backgroundColor: bg,
         duration: duration,
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-        ),
+        behavior: behavior,
+        margin: margin ?? const EdgeInsets.all(16),
+        padding: padding,
+        width: width,
+        elevation: elevation,
+        shape: shape ??
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(borderRadius),
+            ),
         action: action,
+        dismissDirection: dismissDirection,
+        showCloseIcon: showCloseIcon,
+        onVisible: onVisible,
+        animation: animation,
       ),
     );
   }
 
-  /// Show a success snackbar
   static void success({
     required BuildContext context,
     required String message,
     Duration duration = const Duration(seconds: 3),
+    Color? backgroundColor,
+    Color? iconColor,
+    Color? textColor,
+    SnackBarAction? action,
+    double borderRadius = 12,
   }) {
     show(
       context: context,
       message: message,
       type: SnackbarType.success,
       duration: duration,
+      backgroundColor: backgroundColor,
+      iconColor: iconColor,
+      textColor: textColor,
+      action: action,
+      borderRadius: borderRadius,
     );
   }
 
-  /// Show an error snackbar
   static void error({
     required BuildContext context,
     required String message,
     Duration duration = const Duration(seconds: 4),
+    Color? backgroundColor,
+    Color? iconColor,
+    Color? textColor,
+    SnackBarAction? action,
+    double borderRadius = 12,
   }) {
     show(
       context: context,
       message: message,
       type: SnackbarType.error,
       duration: duration,
+      backgroundColor: backgroundColor,
+      iconColor: iconColor,
+      textColor: textColor,
+      action: action,
+      borderRadius: borderRadius,
     );
   }
 
-  /// Show a warning snackbar
   static void warning({
     required BuildContext context,
     required String message,
     Duration duration = const Duration(seconds: 3),
+    Color? backgroundColor,
+    Color? iconColor,
+    Color? textColor,
+    SnackBarAction? action,
+    double borderRadius = 12,
   }) {
     show(
       context: context,
       message: message,
       type: SnackbarType.warning,
       duration: duration,
+      backgroundColor: backgroundColor,
+      iconColor: iconColor,
+      textColor: textColor,
+      action: action,
+      borderRadius: borderRadius,
     );
   }
 
-  /// Show an info snackbar
   static void info({
     required BuildContext context,
     required String message,
     Duration duration = const Duration(seconds: 3),
+    Color? backgroundColor,
+    Color? iconColor,
+    Color? textColor,
+    SnackBarAction? action,
+    double borderRadius = 12,
   }) {
     show(
       context: context,
       message: message,
       type: SnackbarType.info,
       duration: duration,
+      backgroundColor: backgroundColor,
+      iconColor: iconColor,
+      textColor: textColor,
+      action: action,
+      borderRadius: borderRadius,
     );
   }
 
-  /// Get icon based on snackbar type
   static IconData _getIconByType(SnackbarType type) {
     return switch (type) {
       SnackbarType.success => Icons.check_circle,
@@ -151,30 +184,28 @@ class MaxUISnackbar {
     };
   }
 
-  /// Get colors based on snackbar type
-  /// Returns (backgroundColor, iconColor, textColor)
   static (Color, Color, Color) _getColorsByType(
     SnackbarType type,
     ColorScheme colorScheme,
   ) {
     return switch (type) {
       SnackbarType.success => (
-          const Color(0xFFF0F9FF).withOpacity(0.95),
+          const Color(0xFFF0F9FF).withValues(alpha: 0.95),
           const Color(0xFF10B981),
           const Color(0xFF047857),
         ),
       SnackbarType.error => (
-          const Color(0xFFFEF2F2).withOpacity(0.95),
+          const Color(0xFFFEF2F2).withValues(alpha: 0.95),
           const Color(0xFFEF4444),
           const Color(0xFFDC2626),
         ),
       SnackbarType.warning => (
-          const Color(0xFFFEF3C7).withOpacity(0.95),
+          const Color(0xFFFEF3C7).withValues(alpha: 0.95),
           const Color(0xFFF59E0B),
           const Color(0xFFD97706),
         ),
       SnackbarType.info => (
-          const Color(0xFFF0F9FF).withOpacity(0.95),
+          const Color(0xFFF0F9FF).withValues(alpha: 0.95),
           const Color(0xFF3B82F6),
           const Color(0xFF1D4ED8),
         ),

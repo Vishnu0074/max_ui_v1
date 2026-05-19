@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:max_ui_v1/max_ui_v1.dart';
 
 void main() {
+  MaxUIColors.configure(primary: const Color(0xFF009688));
   runApp(const MyApp());
 }
 
@@ -44,6 +45,7 @@ class ComponentTestHome extends StatefulWidget {
 
 class _ComponentTestHomeState extends State<ComponentTestHome> {
   String? _selectedOption;
+  String? _dropdownFieldValue;
   final List<String> _options = [
     'Option 1',
     'Option 2',
@@ -230,6 +232,37 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
               }),
             ],
           ),
+          const SizedBox(height: 20),
+
+          // 8. Text Field
+          _buildSectionTitle(context, '8. Text Field'),
+          const MaxUITextField(
+            label: 'Full name',
+            hint: 'Enter your name',
+          ),
+          const SizedBox(height: 20),
+
+          // 9. Dropdown Field
+          _buildSectionTitle(context, '9. Dropdown Field'),
+          MaxUIDropdownField(
+            label: 'Category',
+            hint: 'Select category',
+            value: _dropdownFieldValue,
+            items: _options,
+            onChanged: (value) {
+              setState(() => _dropdownFieldValue = value);
+            },
+          ),
+          const SizedBox(height: 20),
+
+          // 10. Bottom Nav
+          _buildSectionTitle(context, '10. Bottom Navigation'),
+          _buildButton('Open Bottom Nav Demo', () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const _BottomNavDemo()),
+            );
+          }),
           const SizedBox(height: 40),
         ],
       ),
@@ -403,6 +436,42 @@ class _ComponentTestHomeState extends State<ComponentTestHome> {
             : 'Gallery selected';
         MaxUISnackbar.info(context: context, message: message);
       },
+    );
+  }
+}
+
+class _BottomNavDemo extends StatefulWidget {
+  const _BottomNavDemo();
+
+  @override
+  State<_BottomNavDemo> createState() => _BottomNavDemoState();
+}
+
+class _BottomNavDemoState extends State<_BottomNavDemo> {
+  int _index = 0;
+
+  static const _destinations = [
+    MaxUIBottomNavDestination(icon: Icons.home_outlined, label: 'Home'),
+    MaxUIBottomNavDestination(icon: Icons.note_add_outlined, label: 'Add Report'),
+    MaxUIBottomNavDestination(icon: Icons.description_outlined, label: 'My Reports'),
+    MaxUIBottomNavDestination(icon: Icons.person_outline, label: 'Profile'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Bottom Nav Demo')),
+      body: Center(
+        child: Text(
+          _destinations[_index].label,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+      ),
+      bottomNavigationBar: MaxUIBottomNavBar(
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        destinations: _destinations,
+      ),
     );
   }
 }
