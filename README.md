@@ -17,15 +17,25 @@ A production-ready Flutter UI component library with theme-aware widgets and ext
 
 ## Installation
 
+Add to `pubspec.yaml`:
+
 ```yaml
 dependencies:
-  max_ui_v1:
-    path: ../max_ui_v1   # or from pub.dev when published
-  flutter_svg: ^2.0.17 # required for SVG icons in bottom nav
+  max_ui_v1: ^1.0.0
 ```
 
 ```bash
 flutter pub get
+```
+
+> `flutter_svg` is included automatically. You only need to declare SVG assets in **your** app when using `MaxUIBottomNavDestination.iconPath`.
+
+### Run the example
+
+```bash
+cd example
+flutter pub get
+flutter run
 ```
 
 ## Quick start
@@ -493,7 +503,7 @@ lib/
     └── widgets/
         └── character_based_marquee.dart
 test/components/          # Widget tests per component
-lib/main.dart             # Demo app
+example/                  # Demo app (pub.dev standard)
 ```
 
 ---
@@ -509,10 +519,21 @@ flutter test
 ## Example app
 
 ```bash
-flutter run
+cd example && flutter run
 ```
 
-The demo in `lib/main.dart` exercises every component interactively.
+The demo in `example/lib/main.dart` exercises every component interactively.
+
+## Publishing
+
+This package is configured for [pub.dev](https://pub.dev). Before publishing:
+
+```bash
+dart pub publish --dry-run   # verify no errors
+dart pub publish             # publish (requires pub.dev login)
+```
+
+Ensure you have publisher rights for the package name `max_ui_v1` on pub.dev.
 
 ---
 

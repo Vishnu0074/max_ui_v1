@@ -1,0 +1,23 @@
+name: max_ui_v1_example
+description: Example app demonstrating the max_ui_v1 component library.
+publish_to: none
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.7.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  max_ui_v1:
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

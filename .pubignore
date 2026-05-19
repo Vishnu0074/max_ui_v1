@@ -1,0 +1,27 @@
+# Build and tooling artifacts
+/build/
+/.dart_tool/
+/coverage/
+
+# Platform scaffolding from `flutter create` (use example/ to run the demo)
+/android/
+/ios/
+/linux/
+/macos/
+/windows/
+/web/
+
+# Internal project documentation (not needed on pub.dev)
+/DELIVERABLES.md
+/FILE_INDEX.md
+/PROJECT_COMPLETION_REPORT.md
+/QUICK_START.md
+/WELCOME.md
+
+# IDE
+*.iml
+.idea/
+
+# Internal dev docs (optional; keeps published package lean)
+/lib/src/ARCHITECTURE.dart
+/lib/src/component_index.dart
