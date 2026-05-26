@@ -343,4 +343,4 @@
 /// 7. Update example app
 /// 8. Update README.md
 
-library max_ui_v1_docs;
+library ;

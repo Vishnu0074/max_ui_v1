@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:max_ui_v1/src/theme/max_ui_colors.dart';
@@ -135,54 +137,60 @@ class MaxUIBottomNavBar extends StatelessWidget {
       EdgeInsets.only(bottom: bottomInset + extraBottomPadding),
     );
 
-    return Container(
-      decoration: decoration ??
-          BoxDecoration(
-            color: backgroundGradient == null
-                ? (backgroundColor ?? Colors.white)
-                : null,
-            gradient: backgroundGradient,
-            borderRadius: resolvedRadius,
-            border: border,
-            boxShadow: boxShadow ??
-                const [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 10,
-                    offset: Offset(0, -2),
-                  ),
-                ],
-          ),
-      child: Padding(
-        padding: resolvedPadding,
-        child: Row(
-          mainAxisAlignment: mainAxisAlignment,
-          children: List.generate(destinations.length, (index) {
-            final destination = destinations[index];
-            final isSelected = currentIndex == index;
+    return ClipRRect(
+      borderRadius: resolvedRadius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: decoration ??
+              BoxDecoration(
+                color: backgroundGradient == null
+                    ? (backgroundColor ?? Colors.white).withValues(alpha: 0.5)
+                    : null,
+                gradient: backgroundGradient,
+                borderRadius: resolvedRadius,
+                border: border,
+                boxShadow: boxShadow ??
+                    const [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 10,
+                        offset: Offset(0, -2),
+                      ),
+                    ],
+              ),
+          child: Padding(
+            padding: resolvedPadding,
+            child: Row(
+              mainAxisAlignment: mainAxisAlignment,
+              children: List.generate(destinations.length, (index) {
+                final destination = destinations[index];
+                final isSelected = currentIndex == index;
 
-            if (itemBuilder != null) {
-              return Expanded(
-                child: GestureDetector(
+                if (itemBuilder != null) {
+                  return Expanded(
+                    child: GestureDetector(
+                      onTap: () => onTap(index),
+                      child: itemBuilder!(
+                        context,
+                        index,
+                        destination,
+                        isSelected,
+                      ),
+                    ),
+                  );
+                }
+
+                return _buildNavItem(
+                  destination: destination,
+                  isSelected: isSelected,
+                  selectedColor: selected,
+                  unselectedColor: unselected,
                   onTap: () => onTap(index),
-                  child: itemBuilder!(
-                    context,
-                    index,
-                    destination,
-                    isSelected,
-                  ),
-                ),
-              );
-            }
-
-            return _buildNavItem(
-              destination: destination,
-              isSelected: isSelected,
-              selectedColor: selected,
-              unselectedColor: unselected,
-              onTap: () => onTap(index),
-            );
-          }),
+                );
+              }),
+            ),
+          ),
         ),
       ),
     );

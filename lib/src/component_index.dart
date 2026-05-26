@@ -3,10 +3,11 @@
 /// This file serves as a quick reference guide for all available components
 /// in the Max UI V1 package. Import this for easy access to all widgets.
 
+library;
+
 // ============================================================================
 // COMPONENT EXPORTS
 // ============================================================================
-library max_ui_v1_component_index;
 
 export 'components/appbar/appbar.dart';
 export 'components/snackbar/snackbar.dart';

@@ -118,14 +118,14 @@ class MaxUIDropdownField extends StatelessWidget {
 
   BoxDecoration _defaultFieldDecoration(Color resolvedBorder, Color resolvedFill) {
     return BoxDecoration(
-      color: resolvedFill,
+      color: resolvedFill.withValues(alpha: 0.5),
       border: Border.all(color: resolvedBorder, width: borderWidth),
       borderRadius: BorderRadius.circular(borderRadius),
       boxShadow: boxShadow ??
           [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 8,
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 10,
               offset: const Offset(0, 2),
             ),
           ],
@@ -134,14 +134,14 @@ class MaxUIDropdownField extends StatelessWidget {
 
   BoxDecoration _defaultLoadingDecoration(Color resolvedBorder) {
     return BoxDecoration(
-      color: Colors.transparent,
+      color: Colors.white.withValues(alpha: 0.15),
       border: Border.all(color: resolvedBorder, width: borderWidth),
       borderRadius: BorderRadius.circular(borderRadius),
       boxShadow: loadingBoxShadow ??
           [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 8,
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 10,
               offset: const Offset(0, 2),
             ),
           ],

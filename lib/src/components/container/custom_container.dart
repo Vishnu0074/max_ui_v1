@@ -1,7 +1,39 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
-/// A reusable container widget with support for shadows, gradients,
-/// borders, and other customization options.
+BoxDecoration maxUIGlassDecoration({
+  Color? backgroundColor,
+  Gradient? gradient,
+  Border? border,
+  double borderRadius = 18.0,
+  double borderWidth = 1.0,
+  List<BoxShadow>? boxShadow,
+}) {
+  return BoxDecoration(
+    color: gradient == null
+        ? (backgroundColor ?? Colors.white).withValues(alpha: 0.5)
+        : null,
+    gradient: gradient,
+    borderRadius: BorderRadius.circular(borderRadius),
+    border: border ??
+        Border.all(
+          color: Colors.white.withValues(alpha: 0.35),
+          width: borderWidth,
+        ),
+    boxShadow: boxShadow ??
+        [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+  );
+}
+
+/// A reusable container widget with support for glassmorphic styling,
+/// shadows, gradients, borders, and other customization options.
 ///
 /// This widget provides a flexible base for creating styled containers
 /// with theme-aware defaults and consistent spacing.
@@ -108,14 +140,14 @@ class MaxUIContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     Theme.of(context);
     final bgColor = backgroundColor ?? Colors.white;
-    final shadowCol = shadowColor ?? Colors.black.withOpacity(0.1);
+    final shadowCol = shadowColor ?? Colors.black.withValues(alpha: 0.1);
 
-    // Build the box decoration
+    // Build the box decoration using shared glass styling.
     final boxDecoration = decoration ??
-        BoxDecoration(
-          color: backgroundGradient == null ? bgColor : null,
+        maxUIGlassDecoration(
+          backgroundColor: bgColor,
           gradient: backgroundGradient,
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: borderRadius,
           border: border ??
               (borderColor != null
                   ? Border.all(
@@ -123,6 +155,7 @@ class MaxUIContainer extends StatelessWidget {
                       width: borderWidth,
                     )
                   : null),
+          borderWidth: borderWidth,
           boxShadow: showShadow
               ? [
                   BoxShadow(
@@ -136,16 +169,22 @@ class MaxUIContainer extends StatelessWidget {
               : null,
         );
 
-    final container = Container(
-      width: width,
-      height: height,
-      margin: margin,
-      padding: padding,
-      alignment: alignment,
-      constraints: constraints,
-      clipBehavior: clipBehavior,
-      decoration: boxDecoration,
-      child: child,
+    final container = ClipRRect(
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          width: width,
+          height: height,
+          margin: margin,
+          padding: padding,
+          alignment: alignment,
+          constraints: constraints,
+          clipBehavior: clipBehavior,
+          decoration: boxDecoration,
+          child: child,
+        ),
+      ),
     );
 
     if (enableTap && onTap != null) {
@@ -215,7 +254,7 @@ class MaxUICard extends StatelessWidget {
               child: InkWell(
                 onTap: onTap,
                 borderRadius: BorderRadius.circular(borderRadius),
-                splashColor: theme.primaryColor.withOpacity(0.1),
+                splashColor: theme.primaryColor.withValues(alpha: 0.1),
                 child: child,
               ),
             )

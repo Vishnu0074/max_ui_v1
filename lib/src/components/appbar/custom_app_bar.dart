@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 /// A customizable AppBar with theme-aware defaults and full layout control.
@@ -69,56 +71,63 @@ class MaxUIAppBar extends StatelessWidget implements PreferredSizeWidget {
     final resolvedShadow = shadowColor ?? Colors.black.withValues(alpha: 0.1);
     final blur = shadowBlurRadius > 0 ? shadowBlurRadius : elevation;
 
-    Widget bar = Container(
-      decoration: decoration ??
-          BoxDecoration(
-            gradient: backgroundGradient,
-            color: backgroundGradient == null ? bgColor : null,
-            border: bottomBorder,
-            boxShadow: showShadow
-                ? [
-                    BoxShadow(
-                      color: resolvedShadow,
-                      blurRadius: blur,
-                      offset: shadowOffset == Offset.zero
-                          ? Offset(0, elevation / 2)
-                          : shadowOffset,
+    Widget bar = ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: decoration ??
+              BoxDecoration(
+                gradient: backgroundGradient,
+                color: backgroundGradient == null
+                    ? bgColor.withValues(alpha: 0.5)
+                    : null,
+                border: bottomBorder,
+                boxShadow: showShadow
+                    ? [
+                        BoxShadow(
+                          color: resolvedShadow,
+                          blurRadius: blur,
+                          offset: shadowOffset == Offset.zero
+                              ? Offset(0, elevation / 2)
+                              : shadowOffset,
+                        ),
+                      ]
+                    : null,
+              ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: padding,
+                child: Row(
+                  mainAxisAlignment: rowAlignment,
+                  children: [
+                    if (leading != null) ...[
+                      leading!,
+                      SizedBox(width: leadingSpacing),
+                    ],
+                    Expanded(
+                      child: centerTitle
+                          ? Center(child: _buildTitle(titleClr))
+                          : _buildTitle(titleClr),
                     ),
-                  ]
-                : null,
-          ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: padding,
-            child: Row(
-              mainAxisAlignment: rowAlignment,
-              children: [
-                if (leading != null) ...[
-                  leading!,
-                  SizedBox(width: leadingSpacing),
-                ],
-                Expanded(
-                  child: centerTitle
-                      ? Center(child: _buildTitle(titleClr))
-                      : _buildTitle(titleClr),
+                    if (actions.isNotEmpty)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: actions.map((action) {
+                          return Padding(
+                            padding: EdgeInsets.only(left: actionSpacing),
+                            child: action,
+                          );
+                        }).toList(),
+                      ),
+                  ],
                 ),
-                if (actions.isNotEmpty)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: actions.map((action) {
-                      return Padding(
-                        padding: EdgeInsets.only(left: actionSpacing),
-                        child: action,
-                      );
-                    }).toList(),
-                  ),
-              ],
-            ),
+              ),
+              if (bottom != null) bottom!,
+            ],
           ),
-          if (bottom != null) bottom!,
-        ],
+        ),
       ),
     );
 

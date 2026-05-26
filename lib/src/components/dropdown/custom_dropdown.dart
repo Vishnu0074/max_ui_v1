@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 /// Generic dropdown with custom builders and full styling control.
@@ -102,21 +104,25 @@ class _MaxUIDropdownState<T> extends State<MaxUIDropdown<T>> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final bgColor = widget.enabled
-        ? (widget.backgroundColor ?? theme.scaffoldBackgroundColor)
-        : (widget.disabledBackgroundColor ?? Colors.grey.shade200);
+        ? (widget.backgroundColor ?? theme.scaffoldBackgroundColor).withValues(alpha: 0.5)
+        : (widget.disabledBackgroundColor ?? Colors.grey.shade200).withValues(alpha: 0.5);
     final brdrColor = widget.borderColor ?? theme.dividerColor;
     final textColor = theme.textTheme.bodyMedium?.color ?? Colors.black;
 
-    return Container(
-      decoration: widget.decoration ??
-          BoxDecoration(
-            color: bgColor,
-            border: widget.showBorder
-                ? Border.all(color: brdrColor, width: widget.borderWidth)
-                : null,
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-          ),
-      child: DropdownButton<T>(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(widget.borderRadius),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: widget.decoration ??
+              BoxDecoration(
+                color: bgColor,
+                border: widget.showBorder
+                    ? Border.all(color: brdrColor, width: widget.borderWidth)
+                    : null,
+                borderRadius: BorderRadius.circular(widget.borderRadius),
+              ),
+          child: DropdownButton<T>(
         value: _selectedValue,
         onChanged: widget.enabled
             ? (T? newValue) {
@@ -175,7 +181,9 @@ class _MaxUIDropdownState<T> extends State<MaxUIDropdown<T>> {
         elevation: widget.elevation.toInt(),
         borderRadius: BorderRadius.circular(widget.borderRadius),
       ),
-    );
+          ),
+        ),
+      );
   }
 }
 

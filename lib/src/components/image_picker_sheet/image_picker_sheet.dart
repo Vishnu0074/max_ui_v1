@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import '../bottom_sheet/custom_bottom_sheet.dart';
 
@@ -316,13 +318,18 @@ class MaxUIImagePickerOption extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(style.borderRadius),
         splashColor: style.splashColor ?? primary.withValues(alpha: 0.1),
-        child: Container(
-          padding: style.padding,
-          decoration: BoxDecoration(
-            border: Border.all(color: borderCol, width: style.borderWidth),
-            borderRadius: BorderRadius.circular(style.borderRadius),
-          ),
-          child: Row(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(style.borderRadius),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              padding: style.padding,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                border: Border.all(color: borderCol, width: style.borderWidth),
+                borderRadius: BorderRadius.circular(style.borderRadius),
+              ),
+              child: Row(
             children: [
               leading ??
                   Container(
@@ -367,7 +374,9 @@ class MaxUIImagePickerOption extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
 

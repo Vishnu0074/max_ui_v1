@@ -27,7 +27,8 @@
 /// ```
 ///
 /// See the example app for more detailed usage examples.
-library max_ui_v1;
+
+library;
 
 // Export components
 export 'src/components/appbar/appbar.dart';

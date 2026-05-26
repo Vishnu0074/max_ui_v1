@@ -1,9 +1,11 @@
 name: max_ui_v1
 description: >-
-  Production-ready Flutter UI components: AppBar, Snackbar, TextField,
-  Dropdown, BottomNav, Container, BottomSheet, and Image Picker — all
-  theme-aware with extensive customization.
-version: 1.0.0
+  !!Only basic widgets available. Nothing special in this update, wait for the update version: 1.5.0!! This package is under development and currently includes only basic
+  Material Design-like widgets: AppBar, Snackbar, TextField, Dropdown,
+  BottomNav, Container, BottomSheet, and Image Picker. Glassmorphism support
+  has just started, and Android Liquid Glass implementation is planned at a
+  minimum processing level — keep this package under observation for updates.
+version: 1.1.0
 homepage: https://github.com/Vishnu0074/max_ui_v1
 repository: https://github.com/Vishnu0074/max_ui_v1
 issue_tracker: https://github.com/Vishnu0074/max_ui_v1/issues
