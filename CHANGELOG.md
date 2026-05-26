@@ -11,3 +11,14 @@
 * `MaxUIBottomSheet` — modal bottom sheet.
 * `MaxUIImagePickerSheet` — camera/gallery picker UI (UI only).
 * `MaxUIColors` — global theme palette for form and nav components.
+
+## 1.1.0
+
+* Minor improvements and internal refactors.
+* Started Glassmorphism support and platform-specific visual tweaks.
+* Bug fixes and performance improvements for `MaxUIBottomNavBar` and `MaxUITextField`.
+
+## 1.1.1
+
+* Minor improvements and internal refactors.
+* Updated description.

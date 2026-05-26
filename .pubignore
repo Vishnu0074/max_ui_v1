@@ -1,4 +1,8 @@
-# Build and tooling artifacts
+lib/src/ARCHITECTURE.dart
+.dart_tool/
+.pub/
+build/
+*/.DS_Store# Build and tooling artifacts
 /build/
 /.dart_tool/
 /coverage/
